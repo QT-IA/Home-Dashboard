@@ -587,7 +587,7 @@ function renderVelibWidgets() {
       `;
     } else {
       overviewList.innerHTML = stations
-        .slice(0, 4)
+        .slice(0, 2)
         .map((s) => `
           <div class="sub-card p-3.5 flex flex-col justify-between gap-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -627,6 +627,7 @@ function renderVelibWidgets() {
       `;
     } else {
       detailedList.innerHTML = stations
+        .slice(0, 4)
         .map((s) => {
           const statusLabel =
             s.isRenting && s.isReturning
