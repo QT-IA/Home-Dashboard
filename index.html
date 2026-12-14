@@ -325,6 +325,38 @@
                 </section>
             </div>
 
+            <!-- LIGNE 5 : BRING! (COURSES) -->
+            <div class="dashboard-row grid grid-cols-1 lg:grid-cols-2 gap-6" data-row-id="row-bring">
+                <section id="bring" data-widget-id="bring" data-view-mode="sub"
+                    class="glass-card p-6 sm:p-7 flex flex-col justify-between gap-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div
+                                class="w-12 h-12 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+                                <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="font-bold text-lg sm:text-xl truncate">Courses • Bring!</h2>
+                                <p id="bring-subtitle" class="text-xs sm:text-sm text-subtle truncate">Liste de courses</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" data-toggle-size="bring" title="Réduire en sous-bloc / Agrandir en bloc"
+                                class="theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                            </button>
+                            <a href="https://web.getbring.com" target="_blank" rel="noopener noreferrer" data-details-link
+                                class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-teal-500/50">
+                                <span data-details-label>Détails</span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="bring-widget-body" class="flex-1 flex flex-col justify-center"></div>
+                </section>
+            </div>
+
         </main>
     </div>
 
@@ -336,6 +368,7 @@
     <script src="./javascript/widgets.js"></script>
     <script src="./javascript/network-alerts.js"></script>
     <script src="./javascript/index-layout.js"></script>
+    <script src="./javascript/bring.js"></script>
     <script src="./javascript/app.js"></script>
 </body>
 

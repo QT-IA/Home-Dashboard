@@ -255,6 +255,9 @@
         if (widgetId === 'transport' && typeof window.renderMetroWidgets === 'function') {
             window.renderMetroWidgets();
         }
+        if (widgetId === 'bring' && typeof window.renderBringWidget === 'function') {
+            window.renderBringWidget();
+        }
     }
 
     function animateShift(el) {

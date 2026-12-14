@@ -11,6 +11,7 @@ API_SCRIPTS=(
     "$PROJECT_DIR/python/transport_api.py"
     "$PROJECT_DIR/python/deezer_api.py"
     "$PROJECT_DIR/python/velib_api.py"
+    "$PROJECT_DIR/python/bring!_api.py"
 )
 
 PIDS=()
@@ -28,15 +29,22 @@ cleanup() {
 
 trap cleanup INT TERM EXIT
 
-if command -v python3 >/dev/null 2>&1; then
+# Utilisation prioritaire du Python de l'environnement virtuel .venv
+if [ -x "$PROJECT_DIR/.venv/bin/python" ]; then
+    PYTHON_CMD="$PROJECT_DIR/.venv/bin/python"
+elif [ -x "$PROJECT_DIR/.venv/Scripts/python.exe" ]; then
+    PYTHON_CMD="$PROJECT_DIR/.venv/Scripts/python.exe"
+elif command -v python3 >/dev/null 2>&1; then
     PYTHON_CMD="python3"
 elif command -v python >/dev/null 2>&1; then
     PYTHON_CMD="python"
 else
-    echo "Erreur : Python introuvable dans le PATH."
+    echo "Erreur : Python introuvable (ni .venv ni PATH)."
     read -r -p "Appuie sur Entrée pour quitter..."
     exit 1
 fi
+
+echo "Python utilisé : $PYTHON_CMD"
 
 cd "$PROJECT_DIR" || {
     echo "Erreur : impossible d'accéder à $PROJECT_DIR"

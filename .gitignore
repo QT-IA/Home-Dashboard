@@ -5,6 +5,10 @@ python/.env
 python/.env.*
 !.env.example
 !python/.env.example
+.venv/
+venv/
+python/.env
+python/cache/
 
 # Cache généré par les scripts Python
 python/cache/
