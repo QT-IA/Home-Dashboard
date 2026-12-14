@@ -1,0 +1,269 @@
+/* =========================================================
+   THÈMES CLAIR & SOMBRE + CARTES GÉNÉREUSES + RESPONSIVE
+   ========================================================= */
+
+:root {
+  --bg-page: #f1f5f9;
+  --bg-gradient: radial-gradient(circle at 15% 15%, #ffffff 0%, #e2e8f0 100%);
+  --card-bg: rgba(255, 255, 255, 0.94);
+  --card-sub-bg: #f8fafc;
+  --card-border: rgba(148, 163, 184, 0.42);
+  --card-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.09), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+  --pill-bg: #f1f5f9;
+  --pill-border: #cbd5e1;
+  --dock-bg: rgba(255, 255, 255, 0.85);
+  --dock-border: rgba(203, 213, 225, 0.9);
+}
+
+html[data-theme="dark"] {
+  --bg-page: #0b0f19;
+  --bg-gradient: radial-gradient(circle at 15% 15%, #162038 0%, #070a12 100%);
+  --card-bg: rgba(20, 28, 46, 0.88);
+  --card-sub-bg: rgba(15, 23, 42, 0.82);
+  --card-border: rgba(148, 163, 184, 0.22);
+  --card-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.65);
+  --text-main: #f8fafc;
+  --text-muted: #cbd5e1;
+  --text-subtle: #94a3b8;
+  --pill-bg: rgba(30, 41, 59, 0.92);
+  --pill-border: rgba(71, 85, 105, 0.7);
+  --dock-bg: rgba(15, 23, 42, 0.85);
+  --dock-border: rgba(148, 163, 184, 0.28);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-page);
+  background-image: var(--bg-gradient);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  padding-bottom: 116px;
+  overflow-x: hidden;
+}
+
+/* Cartes principales plus spacieuses et bien délimitées */
+.glass-card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 1.75rem;
+  min-height: 320px;
+  height: 100%;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.25s ease;
+}
+
+.glass-card.toolbar-card {
+  min-height: auto;
+}
+
+.sub-card {
+  background: var(--card-sub-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 1.25rem;
+  transition: all 0.2s ease;
+}
+
+.theme-pill {
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-main);
+}
+
+.text-main { color: var(--text-main); }
+.text-muted { color: var(--text-muted); }
+.text-subtle { color: var(--text-subtle); }
+
+/* Curseurs tactiles épais */
+input[type="range"].touch-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.32);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].touch-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #3b82f6;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].touch-slider::-webkit-slider-thumb:active {
+  transform: scale(1.18);
+}
+
+/* Dock flottant responsive en bas */
+.macos-dock-wrapper {
+  position: fixed;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.macos-dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  max-width: 100%;
+  background: var(--dock-bg);
+  border: 1.5px solid var(--dock-border);
+  border-radius: 28px;
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.dock-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+}
+
+.dock-item svg,
+.dock-item i {
+  width: 28px;
+  height: 28px;
+}
+
+.dock-item:hover {
+  transform: translateY(-6px) scale(1.08);
+}
+
+.dock-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: #3b82f6;
+}
+
+.dock-separator {
+  width: 1.5px;
+  height: 40px;
+  background: var(--card-border);
+  margin: 0 4px;
+}
+
+.outside-grid {
+  display: grid !important;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: stretch;
+  width: 100%;
+}
+
+@media (min-width: 900px) {
+  .outside-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+}
+
+.outside-grid > .glass-card {
+  height: 100%;
+  min-height: 320px;
+  margin-bottom: 0;
+}
+
+#btn-rain-alert {
+  color: #0f172a;
+}
+
+html[data-theme="dark"] #btn-rain-alert {
+  color: #ffffff;
+}
+
+#btn-rain-alert[aria-pressed="true"] {
+  background-color: rgba(14, 165, 233, 0.24);
+  border-color: rgba(14, 165, 233, 0.55);
+  color: #0c4a6e;
+}
+
+html[data-theme="dark"] #btn-rain-alert[aria-pressed="true"] {
+  background-color: rgba(14, 165, 233, 0.28);
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #ffffff;
+}
+
+@keyframes varmblixtBlueFlash {
+  0%, 100% {
+    border-color: var(--card-border);
+    box-shadow: var(--card-shadow);
+  }
+  50% {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.45), 0 12px 28px -6px rgba(37, 99, 235, 0.55);
+  }
+}
+
+.varmblixt-rain-flash {
+  animation: varmblixtBlueFlash 0.9s ease-in-out 3;
+}
+
+@keyframes cardLongPressPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.022); }
+  100% { transform: scale(1.015); }
+}
+
+.drag-armed {
+  animation: cardLongPressPulse 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  box-shadow: 0 20px 42px -10px rgba(14, 165, 233, 0.35), 0 0 0 2px rgba(56, 189, 248, 0.35);
+  position: relative;
+  z-index: 30;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.drag-lifting {
+  transform: scale(1.03) translateY(-4px);
+  box-shadow: 0 28px 56px -12px rgba(15, 23, 42, 0.45), 0 0 0 2px rgba(56, 189, 248, 0.55);
+  cursor: grabbing;
+  z-index: 40;
+}
+
+html[data-theme="dark"] .drag-lifting {
+  box-shadow: 0 28px 56px -12px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(56, 189, 248, 0.55);
+}
+
+.drag-shift {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}

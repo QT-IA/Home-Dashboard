@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="mobile-web-app-capable" content="yes"/>
+    <title>Home Dashboard • Lumières IKEA</title>
+    <script>
+        (function () {
+            const saved = localStorage.getItem('home_dashboard_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body class="p-4 md:p-6">
+    <div class="max-w-7xl mx-auto space-y-5">
+
+        <!-- EN-TÊTE -->
+        <header class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <a href="./index.html"
+                    class="theme-pill w-11 h-11 rounded-2xl flex items-center justify-center hover:border-amber-500">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-extrabold flex items-center gap-2">
+                        <span>Éclairage IKEA Zigbee</span>
+                        <span
+                            class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">Zigbee2MQTT
+                            • Local</span>
+                    </h1>
+                    <p class="text-xs text-subtle">Contrôle détaillé VARMBLIXT & Luminaire 3× KAJPLATS</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <span id="clock-time" class="text-xl font-extrabold mr-2">10:35</span>
+                <button id="theme-toggle-btn" onclick="toggleTheme()"
+                    class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-indigo-500"></i>
+                    <span id="theme-label">Mode Sombre</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- BARRE DE SCÈNES & MINUTEUR D'EXTINCTION -->
+        <section class="glass-card toolbar-card p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-subtle mr-1">Ambiances :</span>
+                <button onclick="applyScene('day')"
+                    class="theme-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 hover:border-amber-400 cursor-pointer">
+                    <i data-lucide="sun" class="w-4 h-4 text-amber-500"></i> Plein Jour (100%)
+                </button>
+                <button onclick="applyScene('varmblixt')"
+                    class="theme-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 hover:border-orange-400 cursor-pointer">
+                    <i data-lucide="flame" class="w-4 h-4 text-orange-500"></i> Halo Varmblixt
+                </button>
+                <button onclick="applyScene('cinema')"
+                    class="theme-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 hover:border-indigo-400 cursor-pointer">
+                    <i data-lucide="clapperboard" class="w-4 h-4 text-indigo-500"></i> Mode Cinéma
+                </button>
+                <button onclick="applyScene('off')"
+                    class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="power-off" class="w-4 h-4"></i> Tout éteindre
+                </button>
+            </div>
+
+            <!-- Minuteur sommeil -->
+            <div class="flex items-center gap-2">
+                <i data-lucide="timer" class="w-4 h-4 text-sky-500"></i>
+                <span class="text-xs font-semibold text-subtle">Extinction auto :</span>
+                <button onclick="setSleepTimer(15)"
+                    class="theme-pill px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer hover:border-sky-400">15
+                    min</button>
+                <button onclick="setSleepTimer(30)"
+                    class="theme-pill px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer hover:border-sky-400">30
+                    min</button>
+                <button onclick="setSleepTimer(0)"
+                    class="theme-pill px-2.5 py-1 rounded-lg text-xs font-bold text-rose-500 cursor-pointer">Annuler</button>
+                <span id="sleep-timer-status" class="text-xs font-bold text-sky-500 ml-1">Inactif</span>
+            </div>
+        </section>
+
+        <!-- CONTRÔLE DÉTAILLÉ DES 2 LUMINAIRES (GÉNÉRÉ PAR lights.js) -->
+        <main id="lights-detailed-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></main>
+
+    </div>
+
+    <nav id="macos-dock-container" class="macos-dock-wrapper" aria-label="Navigation principale"></nav>
+
+    <script src="./javascript/state.js"></script>
+    <script src="./javascript/lights.js"></script>
+    <script src="./javascript/music.js"></script>
+    <script src="./javascript/widgets.js"></script>
+    <script src="./javascript/app.js"></script>
+</body>
+
+</html>

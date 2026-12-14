@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="mobile-web-app-capable" content="yes"/>
+    <title>Home Dashboard • Musique</title>
+    <script>
+        (function () {
+            const saved = localStorage.getItem('home_dashboard_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body class="p-4 md:p-6">
+    <div class="max-w-7xl mx-auto space-y-5">
+
+        <!-- EN-TÊTE -->
+        <header class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <a href="./index.html"
+                    class="theme-pill w-11 h-11 rounded-2xl flex items-center justify-center hover:border-orange-500">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-extrabold">Musique & Streaming</h1>
+                    <p class="text-xs text-subtle">Sortie audio Raspberry Pi / Bluetooth • SoundCloud & Deezer</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-likes-redirect" onclick="openLikesAndPressSpace()"
+                    title="Ouvrir les coups de cœur / likes et lancer la lecture"
+                    class="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm cursor-pointer hover:opacity-90 transition shrink-0"
+                    style="background-color: #7c3aed;">
+                    <i data-lucide="heart" class="w-4 h-4"></i>
+                </button>
+
+                <div class="theme-pill p-1 rounded-xl flex items-center gap-1">
+                    <button id="btn-src-deezer" onclick="switchMusicApp('deezer')"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Deezer</button>
+                    <button id="btn-src-soundcloud" onclick="switchMusicApp('soundcloud')"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">SoundCloud</button>
+                </div>
+
+                <button id="theme-toggle-btn" onclick="toggleTheme()"
+                    class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-indigo-500"></i>
+                    <span id="theme-label">Mode Sombre</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENU PRINCIPAL -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+            <!-- LECTEUR GRAND FORMAT (7 colonnes) -->
+            <section class="glass-card p-6 lg:col-span-7 flex flex-col justify-between gap-6">
+                <div class="flex flex-col sm:flex-row items-center gap-6 my-auto">
+                    <div id="music-cover"
+                        class="w-40 h-40 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-xl shrink-0">
+                        <i data-lucide="disc-3" class="w-16 h-16"></i>
+                    </div>
+                    <div class="flex-1 w-full text-center sm:text-left">
+                        <span id="music-platform-pill"
+                            class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-orange-500/15 text-orange-500 mb-2">SoundCloud</span>
+                        <h2 id="music-title" class="text-2xl font-extrabold mb-1">Sunset Boiler Room Set</h2>
+                        <p id="music-artist" class="text-sm text-subtle mb-5">Kaytranada • SoundCloud Exclusif</p>
+
+                        <div class="w-full h-2.5 rounded-full bg-slate-300/50 dark:bg-slate-700 overflow-hidden cursor-pointer"
+                            onclick="seekTrack(event)">
+                            <div id="music-progress-bar" class="h-full bg-orange-500 rounded-full transition-all"
+                                style="width: 45%;"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-subtle mt-2 font-semibold">
+                            <span id="music-elapsed">2:21</span>
+                            <span id="music-duration">5:12</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contrôles complets -->
+                <div
+                    class="pt-4 border-t border-slate-300/30 dark:border-slate-700/50 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleShuffle()" id="btn-shuffle"
+                            class="theme-pill w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer"
+                            title="Aléatoire">
+                            <i data-lucide="shuffle" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="prevTrack()"
+                            class="theme-pill w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer">
+                            <i data-lucide="skip-back" class="w-5 h-5"></i>
+                        </button>
+                        <button id="btn-play-pause" onclick="togglePlayPause()"
+                            class="w-14 h-14 rounded-2xl bg-orange-500 text-white flex items-center justify-center shadow-lg cursor-pointer">
+                            <i id="play-pause-icon" data-lucide="pause" class="w-6 h-6"></i>
+                        </button>
+                        <button onclick="nextTrack()"
+                            class="theme-pill w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer">
+                            <i data-lucide="skip-forward" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="toggleFavorite()" id="btn-fav"
+                            class="theme-pill w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer"
+                            title="Favori">
+                            <i data-lucide="heart" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-3 flex-1 max-w-[240px]">
+                        <i data-lucide="volume-2" class="w-5 h-5 text-subtle"></i>
+                        <input type="range" min="0" max="100" value="65" oninput="setVolume(this.value)"
+                            class="touch-slider" />
+                        <span id="music-volume-label" class="text-xs font-bold w-10 text-right">65%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FILE D'ATTENTE & ÉGALISEUR (5 colonnes) -->
+            <section class="glass-card p-5 lg:col-span-5 flex flex-col justify-between gap-5 min-w-0">
+                <div class="min-w-0">
+                    <div id="soundcloud-public-box" class="sub-card p-4 space-y-3 hidden mb-5" style="border-color: rgba(249, 115, 22, 0.35);">
+                        <label for="soundcloud-url-input" class="block text-xs font-extrabold text-orange-500">
+                            Lien SoundCloud public
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input id="soundcloud-url-input" type="url"
+                                value="https://soundcloud.com/quentin-tajchner/likes"
+                                placeholder="https://soundcloud.com/artiste/sets/ma-playlist"
+                                onkeydown="if(event.key==='Enter') loadSoundCloudPublicUrl(this.value)"
+                                class="flex-1 min-w-0 px-3.5 py-2 rounded-xl text-xs font-semibold theme-pill focus:outline-none" />
+                            <button onclick="loadSoundCloudPublicUrl(document.getElementById('soundcloud-url-input').value)"
+                                class="px-4 py-2 rounded-xl text-xs font-extrabold text-white cursor-pointer shrink-0"
+                                style="background-color: #f97316;">
+                                Charger
+                            </button>
+                        </div>
+                        <div id="soundcloud-embed-container"
+                            class="w-full aspect-video rounded-2xl overflow-hidden border border-orange-500/25 bg-black/5 dark:bg-white/5">
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="font-bold text-base flex items-center gap-2">
+                                <i id="queue-icon" data-lucide="list-music" class="w-4 h-4"></i>
+                                <span>File de lecture</span>
+                            </h3>
+                            <span id="queue-count-label" class="text-[11px] font-bold text-subtle"></span>
+                        </div>
+                        <div id="music-playlist-container" class="space-y-2 max-h-[198px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Égaliseur optionnel -->
+                <div class="sub-card p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="sliders-horizontal" id="eq-icon" class="w-3.5 h-3.5 text-sky-500"></i> Égaliseur Rapide
+                        </span>
+                        <span id="eq-preset-label" class="text-[11px] font-bold text-subtle">Aucun (optionnel)</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button id="btn-eq-equilibre" onclick="setEqPreset('Équilibré')"
+                            class="theme-pill py-2 px-2 rounded-xl text-xs font-bold cursor-pointer transition text-center truncate">Équilibré</button>
+                        <button id="btn-eq-bass" onclick="setEqPreset('Bass Boost')"
+                            class="theme-pill py-2 px-2 rounded-xl text-xs font-bold cursor-pointer transition text-center truncate">Bass Boost</button>
+                        <button id="btn-eq-nuit" onclick="setEqPreset('Nuit Douce')"
+                            class="theme-pill py-2 px-2 rounded-xl text-xs font-bold cursor-pointer transition text-center truncate">Nuit Douce</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <nav id="macos-dock-container" class="macos-dock-wrapper" aria-label="Navigation principale"></nav>
+
+    <script src="./javascript/state.js"></script>
+    <script src="./javascript/lights.js"></script>
+    <script src="./javascript/music.js"></script>
+    <script src="./javascript/widgets.js"></script>
+    <script src="./javascript/app.js"></script>
+</body>
+
+</html>

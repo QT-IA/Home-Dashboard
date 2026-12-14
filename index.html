@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="mobile-web-app-capable" content="yes"/>
+    <title>Home Dashboard • Accueil</title>
+    <script>
+        (function () {
+            const saved = localStorage.getItem('home_dashboard_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body class="p-4 sm:p-6 lg:p-8">
+    <div class="w-full max-w-[1600px] mx-auto space-y-6">
+
+        <!-- EN-TÊTE -->
+        <header class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div
+                    class="w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-500 shrink-0">
+                    <i data-lucide="home" class="w-7 h-7"></i>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2.5">
+                        <span id="clock-time" class="text-4xl sm:text-5xl font-extrabold tracking-tight">10:58</span>
+                        <span id="clock-seconds" class="text-lg font-bold text-sky-500">00</span>
+                    </div>
+                    <p id="clock-date" class="text-sm text-subtle font-medium capitalize">Mercredi 9 Décembre 2026</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <button id="theme-toggle-btn" onclick="toggleTheme()"
+                    class="theme-pill px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer hover:opacity-90">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-indigo-500"></i>
+                    <span id="theme-label">Mode Sombre</span>
+                </button>
+
+                <button id="btn-rain-alert" onclick="triggerRainAlert()" aria-pressed="false"
+                    class="theme-pill px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer transition-colors duration-200">
+                    <i data-lucide="cloud-rain" class="w-4 h-4 text-sky-500"></i>
+                    <span id="rain-alert-label">Alerte Pluie</span>
+                </button>
+
+                <div id="network-badge"
+                    class="theme-pill px-4 py-2.5 rounded-2xl text-xs flex items-center gap-3 transition-colors">
+                    <i id="network-icon" data-lucide="wifi" class="w-5 h-5 text-emerald-500 shrink-0 transition-colors"></i>
+                    <div>
+                        <div id="network-title" class="font-bold">WI-FI • Actif</div>
+                        <div id="network-sub" class="text-[11px] opacity-80">Ping : mesure...</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- GRILLE PRINCIPALE DES 4 BLOCS -->
+        <main class="space-y-6">
+
+            <!-- BLOC 1 : ÉCLAIRAGE CONNECTÉ -->
+            <section class="glass-card p-6 sm:p-7 flex flex-col justify-between gap-5" data-block-id="lights">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div
+                            class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
+                            <i data-lucide="lightbulb" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-lg sm:text-xl">Éclairage Connecté IKEA</h2>
+                            <p class="text-xs sm:text-sm text-subtle">Varmblixt & 3× Kajplats • Zigbee local</p>
+                        </div>
+                    </div>
+                    <a href="./lights.html"
+                        class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-amber-500/50">
+                        <span>Détails</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <button onclick="applyScene('day')"
+                        class="sub-card py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 hover:border-amber-400 cursor-pointer">
+                        <i data-lucide="sun" class="w-4 h-4 text-amber-500"></i> Plein Jour
+                    </button>
+                    <button onclick="applyScene('varmblixt')"
+                        class="sub-card py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 hover:border-orange-400 cursor-pointer">
+                        <i data-lucide="flame" class="w-4 h-4 text-orange-500"></i> Varmblixt
+                    </button>
+                    <button onclick="applyScene('cinema')"
+                        class="sub-card py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 hover:border-indigo-400 cursor-pointer">
+                        <i data-lucide="clapperboard" class="w-4 h-4 text-indigo-500"></i> Cinéma
+                    </button>
+                    <button onclick="applyScene('off')"
+                        class="sub-card py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 hover:border-rose-400 cursor-pointer">
+                        <i data-lucide="power-off" class="w-4 h-4 text-rose-500"></i> Éteindre
+                    </button>
+                </div>
+
+                <div id="lights-overview-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- BLOC 2 : MUSIQUE -->
+            <section class="glass-card p-6 sm:p-7 flex flex-col justify-between gap-5" data-block-id="music">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div id="music-badge-icon"
+                            class="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-500 shrink-0">
+                            <i data-lucide="headphones" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-lg sm:text-xl">Musique</h2>
+                            <p class="text-xs sm:text-sm text-subtle">Lecture audio connectée</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="btn-likes-redirect" onclick="openLikesAndPressSpace()"
+                            title="Ouvrir les coups de cœur / likes et lancer la lecture"
+                            class="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-sm cursor-pointer hover:opacity-90 transition shrink-0"
+                            style="background-color: #7c3aed;">
+                            <i data-lucide="heart" class="w-4 h-4"></i>
+                        </button>
+
+                        <div class="flex items-center gap-1.5 p-1 rounded-2xl theme-pill">
+                            <button id="tab-music-deezer" onclick="switchMusicApp('deezer')"
+                                class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2">
+                                <i data-lucide="disc-3" class="w-4 h-4"></i>
+                                <span>Deezer</span>
+                            </button>
+                            <button id="tab-music-soundcloud" onclick="switchMusicApp('soundcloud')"
+                                class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2">
+                                <i data-lucide="radio" class="w-4 h-4"></i>
+                                <span>SoundCloud</span>
+                            </button>
+                            </div>
+                        <a href="./music.html" class="theme-pill p-2.5 rounded-xl hover:border-orange-500/50"
+                            title="Ouvrir le lecteur complet">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex items-center my-auto py-3">
+                    <div class="w-full flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+                        <div id="music-cover"
+                            class="w-28 h-28 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-lg shrink-0">
+                            <i data-lucide="disc-3" class="w-12 h-12"></i>
+                        </div>
+                        <div class="flex-1 w-full min-w-0">
+                            <h3 id="music-title" class="text-xl sm:text-2xl font-extrabold truncate">Sunset Boiler Room
+                                Set</h3>
+                            <p id="music-artist" class="text-xs sm:text-sm text-subtle truncate mb-4">Kaytranada •
+                                SoundCloud Exclusif</p>
+                            <div class="w-full h-2.5 rounded-full bg-slate-300/50 dark:bg-slate-700 overflow-hidden">
+                                <div id="music-progress-bar" class="h-full bg-orange-500 rounded-full transition-all"
+                                    style="width: 45%;"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-subtle mt-2 font-semibold">
+                                <span id="music-elapsed">2:21</span>
+                                <span id="music-duration">5:12</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="pt-4 border-t border-slate-300/30 dark:border-slate-700/50 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <button onclick="prevTrack()"
+                            class="theme-pill w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer hover:opacity-80">
+                            <i data-lucide="skip-back" class="w-5 h-5"></i>
+                        </button>
+                        <button id="btn-play-pause" onclick="togglePlayPause()"
+                            class="w-12 h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center shadow-md cursor-pointer hover:opacity-95">
+                            <i id="play-pause-icon" data-lucide="pause" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="nextTrack()"
+                            class="theme-pill w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer hover:opacity-80">
+                            <i data-lucide="skip-forward" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-3 flex-1 min-w-[160px] max-w-[240px]">
+                        <i data-lucide="volume-2" class="w-5 h-5 text-subtle shrink-0"></i>
+                        <input type="range" min="0" max="100" value="65" oninput="setVolume(this.value)"
+                            class="touch-slider" />
+                        <span id="music-volume-label" class="text-xs font-bold w-10 text-right">65%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BLOCS 3 & 4 : MÉTÉO + MÉTRO -->
+            <div class="outside-grid" data-block-id="outside">
+
+                <!-- BLOC 3 : MÉTÉO -->
+                <section class="glass-card p-6 sm:p-7 flex flex-col justify-between gap-5" id="weather" data-sub-block-id="weather">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-500 shrink-0">
+                                <i data-lucide="cloud-sun" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-lg sm:text-xl">Météo • Paris 20e</h2>
+                                <p class="text-xs sm:text-sm text-subtle">Quartier Alexandre Dumas</p>
+                            </div>
+                        </div>
+                        <a href="./outside.html" class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-sky-500/50">
+                            <span>Prévisions</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 my-auto py-2">
+                        <div class="flex items-center gap-4">
+                            <span id="weather-temp" class="text-5xl font-extrabold">--°C</span>
+                            <div>
+                                <div id="weather-desc" class="font-bold text-base">Chargement...</div>
+                                <div id="weather-extra" class="text-xs sm:text-sm text-subtle">Ressenti --°C • Humidité --% • Vent -- km/h</div>
+                            </div>
+                        </div>
+                        <div id="weather-hourly-slots" class="grid grid-cols-3 gap-2.5 text-center"></div>
+                    </div>
+                </section>
+
+                <!-- BLOC 4 : MÉTROS RATP (LIGNE 2 ALEXANDRE DUMAS) -->
+                <section class="glass-card p-6 sm:p-7 flex flex-col justify-between gap-5" id="transport" data-sub-block-id="transport">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                            <div id="home-transport-badge"
+                                class="w-12 h-12 rounded-2xl font-black text-lg flex items-center justify-center shadow-sm shrink-0"
+                                style="background-color: #2563eb; color: #ffffff;">
+                                2
+                            </div>
+                            <div>
+                                <h2 id="home-transport-title" class="font-bold text-lg sm:text-xl">Chargement...</h2>
+                                <p id="home-transport-sub" class="text-xs sm:text-sm text-subtle">Connexion API transport...</p>
+                            </div>
+                        </div>
+                        <a href="./outside.html#metro"
+                            class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-blue-500/50">
+                            <span>Trafic & Ligne</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+
+                    <div id="metro-overview-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-auto"></div>
+                </section>
+
+            </div>
+
+        </main>
+    </div>
+
+    <nav id="macos-dock-container" class="macos-dock-wrapper" aria-label="Navigation principale"></nav>
+
+    <script src="./javascript/state.js"></script>
+    <script src="./javascript/lights.js"></script>
+    <script src="./javascript/music.js"></script>
+    <script src="./javascript/widgets.js"></script>
+    <script src="./javascript/network-alerts.js"></script>
+    <script src="./javascript/index-layout.js"></script>
+    <script src="./javascript/app.js"></script>
+</body>
+
+</html>
