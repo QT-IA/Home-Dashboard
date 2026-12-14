@@ -39,15 +39,23 @@ function renderWeatherFromApi(data) {
   if (humEl) humEl.textContent = `${Math.round(cur.relative_humidity_2m)}%`;
   if (windEl) windEl.textContent = `${Math.round(cur.wind_speed_10m)} km/h`;
 
-  // Créneaux horaires sur index.html (+3h, +6h, +9h)
+  // Créneaux horaires sur index.html (3 créneaux en sous-bloc, 5 en bloc agrandi)
   const hourlySlots = document.getElementById('weather-hourly-slots');
   if (hourlySlots && data.hourly && Array.isArray(data.hourly.time)) {
+    const weatherSection = document.getElementById('weather');
+    const isWeatherBlock = weatherSection?.getAttribute('data-view-mode') === 'block';
+    const offsets = isWeatherBlock ? [2, 5, 8, 11, 14] : [2, 5, 8];
+
+    hourlySlots.className = isWeatherBlock
+      ? 'grid grid-cols-3 sm:grid-cols-5 gap-2.5 text-center'
+      : 'grid grid-cols-3 gap-2.5 text-center';
+
     const nowHour = new Date().getHours();
     const startIdx = Math.max(
       0,
       data.hourly.time.findIndex(t => Number(t.slice(11, 13)) >= nowHour)
     );
-    const offsets = [2, 5, 8];
+
     const items = offsets
       .map(off => {
         const idx = startIdx + off;
@@ -56,7 +64,7 @@ function renderWeatherFromApi(data) {
         const hTemp = Math.round(data.hourly.temperature_2m[idx]);
         const hIcon = decodeWeatherCode(data.hourly.weather_code[idx]).icon;
         return `
-          <div class="sub-card px-4 py-3">
+          <div class="sub-card px-3.5 py-3">
             <div class="text-xs text-subtle">${hLabel}</div>
             <div class="font-bold text-sm my-1">${hTemp}°</div>
             <i data-lucide="${hIcon}" class="w-4 h-4 mx-auto text-sky-500"></i>
@@ -460,34 +468,71 @@ function renderMetroWidgets() {
 
   const overviewList = document.getElementById('metro-overview-list');
   if (overviewList) {
-    const cardsHtml = departures.length
-      ? departures
-          .map((m) => {
-            const times = Array.isArray(m.times) ? m.times : [];
-            return `
-              <div class="sub-card p-3.5 flex flex-col justify-between gap-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold" style="color: ${accent};">Direction</span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${tStyle.dotClass}/15 ${tStyle.textClass}">
-                    ${m.affluence || 'Temps réel'}
-                  </span>
-                </div>
-                <div class="font-extrabold text-base">${m.direction}</div>
-                <div class="flex items-center gap-2 mt-1">
-                  <span class="px-2.5 py-1 rounded-lg font-extrabold text-xs" style="background-color: ${accent}; color: ${onAccentText};">${times[0] || '--'}</span>
-                  ${times[1] ? `<span class="theme-pill px-2.5 py-1 rounded-lg font-bold text-xs">${times[1]}</span>` : ''}
-                </div>
+    const transportSection = document.getElementById('transport');
+    const isTransportBlock = transportSection?.getAttribute('data-view-mode') === 'block';
+
+    if (isTransportBlock && !_charonneLine9Departures.length && !_charonneFetchInFlight) {
+      fetchCharonneLine9Departures();
+    }
+
+    const renderLineGroup = (list, lineAccent, lineText, headerBadge, headerLabel) => {
+      if (!list.length) return '';
+      const headerHtml = isTransportBlock
+        ? `<div class="col-span-full flex items-center gap-2 pt-1">
+             <span class="w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center"
+                   style="background-color: ${lineAccent}; color: ${lineText};">${headerBadge}</span>
+             <span class="text-xs font-extrabold">${headerLabel}</span>
+           </div>`
+        : '';
+
+      return headerHtml + list
+        .map((m) => {
+          const times = Array.isArray(m.times) ? m.times : [];
+          return `
+            <div class="sub-card p-3.5 flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold" style="color: ${lineAccent};">Direction</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${tStyle.dotClass}/15 ${tStyle.textClass}">
+                  ${m.affluence || 'Temps réel'}
+                </span>
               </div>
-            `;
-          })
-          .join('')
+              <div class="font-extrabold text-base">${m.direction}</div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="px-2.5 py-1 rounded-lg font-extrabold text-xs" style="background-color: ${lineAccent}; color: ${lineText};">${times[0] || '--'}</span>
+                ${times[1] ? `<span class="theme-pill px-2.5 py-1 rounded-lg font-bold text-xs">${times[1]}</span>` : ''}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    };
+
+    const meta9 = isTransportBlock ? findCharonneLine9Meta() : null;
+    const line2Html = renderLineGroup(
+      departures,
+      accent,
+      onAccentText,
+      meta.code || '2',
+      `${meta.lineName || 'Ligne 2'} • ${meta.station || 'Alexandre Dumas'}`
+    );
+    const line9Html = isTransportBlock && meta9
+      ? renderLineGroup(
+          _charonneLine9Departures,
+          meta9.color,
+          meta9.textColor,
+          meta9.code,
+          `${meta9.lineName} • ${meta9.station}`
+        )
+      : '';
+
+    const combinedHtml = line2Html + line9Html;
+    overviewList.innerHTML = combinedHtml
+      ? combinedHtml + (isLoading ? getBottomBlueSpinnerHtml() : '')
       : (isLoading
-          ? ''
+          ? getBottomBlueSpinnerHtml()
           : `<div class="sub-card p-4 text-xs font-semibold text-subtle col-span-full">
                ${dashboardState.transportCatalog?.error || 'Aucun passage en temps réel disponible.'}
              </div>`);
-
-    overviewList.innerHTML = cardsHtml + (isLoading ? getBottomBlueSpinnerHtml() : '');
   }
 
   const detailedList = document.getElementById('metro-detailed-list');
@@ -552,6 +597,64 @@ function refreshMetroTimes() {
   fetchLiveTransport(meta.stopRef || '', meta.station || '');
 }
 
+let _charonneLine9Departures = [];
+let _charonneFetchInFlight = false;
+
+function findCharonneLine9Meta() {
+  const catalog = dashboardState.transportCatalog || {};
+  const metroLines = catalog.lines?.metro || {};
+  const lineKey = Object.keys(metroLines).find((k) => /\b9\b/.test(k)) || '';
+  const lineObj = lineKey ? metroLines[lineKey] : null;
+  const stations = Array.isArray(lineObj?.stations) ? lineObj.stations : [];
+  const stationObj = stations.find((s) => {
+    const name = typeof s === 'string' ? s : s.name;
+    return String(name || '').toLowerCase().includes('charonne');
+  });
+
+  if (!lineObj || !stationObj) return null;
+
+  const stopRef = typeof stationObj === 'object'
+    ? (Array.isArray(stationObj.stopRefs) && stationObj.stopRefs.length
+        ? stationObj.stopRefs.join(',')
+        : stationObj.stopRef || '')
+    : '';
+
+  return {
+    lineName: lineKey,
+    code: lineObj.code || '9',
+    color: lineObj.color || '#d5c900',
+    textColor: lineObj.textColor || '#1e293b',
+    station: typeof stationObj === 'string' ? stationObj : stationObj.name,
+    stopRef
+  };
+}
+
+async function fetchCharonneLine9Departures() {
+  if (!dashboardState.networkOnline || _charonneFetchInFlight) return;
+  const meta9 = findCharonneLine9Meta();
+  if (!meta9 || !meta9.stopRef) return;
+
+  _charonneFetchInFlight = true;
+  try {
+    const params = new URLSearchParams({
+      stop_ref: meta9.stopRef,
+      station: meta9.station
+    });
+    const res = await fetch(`http://127.0.0.1:5002/api/transport?${params.toString()}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.departures)) {
+        _charonneLine9Departures = sortDeparturesList(data.departures);
+      }
+    }
+  } catch (_) {
+    // Conserve les passages deja charges
+  } finally {
+    _charonneFetchInFlight = false;
+    renderMetroWidgets();
+  }
+}
+
 // Velib
 const VELIB_LOCAL_URL = 'http://127.0.0.1:5004/api/velib';
 const VELIB_STORAGE_KEY = 'home_dashboard_velib_cache_v1';
@@ -571,6 +674,10 @@ try {
 function renderVelibWidgets() {
   const stations = _velibStationsData;
 
+  const velibSection = document.getElementById('velib');
+  const isVelibBlockMode = velibSection?.getAttribute('data-view-mode') === 'block';
+  const overviewLimit = isVelibBlockMode ? 4 : 2;
+
   const homeSub = document.getElementById('home-velib-sub');
   if (homeSub && stations.length) {
     const first = stations[0];
@@ -587,7 +694,7 @@ function renderVelibWidgets() {
       `;
     } else {
       overviewList.innerHTML = stations
-        .slice(0, 2)
+        .slice(0, overviewLimit)
         .map((s) => `
           <div class="sub-card p-3.5 flex flex-col justify-between gap-2.5">
             <div class="flex items-center justify-between gap-2">

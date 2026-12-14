@@ -267,3 +267,39 @@ html[data-theme="dark"] .drag-lifting {
 .drag-shift {
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.cover-play-btn {
+  position: absolute !important;
+  top: 60% !important;
+  left: 60% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cover-play-btn svg,
+.cover-play-btn i {
+  display: block;
+  margin: 0 auto;
+}
+
+.cover-play-btn:hover {
+  transform: translate(-50%, -50%) scale(1.08) !important;
+  background: rgba(15, 23, 42, 0.62);
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.cover-play-btn:active {
+  transform: translate(-50%, -50%) scale(0.96) !important;
+}

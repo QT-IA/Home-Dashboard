@@ -505,6 +505,17 @@ function applyAppThemeColors(activeApp) {
         }
     }
 
+    const detailsLink = document.getElementById('music-details-link');
+    if (detailsLink) {
+        const hoverHex = isDeezer ? 'rgba(124, 58, 237, 0.55)' : 'rgba(249, 115, 22, 0.55)';
+        detailsLink.onmouseenter = () => {
+            detailsLink.style.borderColor = hoverHex;
+        };
+        detailsLink.onmouseleave = () => {
+            detailsLink.style.borderColor = '';
+        };
+    }
+
     syncLikesRedirectSquareColor();
 }
 
@@ -571,6 +582,16 @@ function renderMusicUI() {
 
     if (playIcon) {
         playIcon.setAttribute('data-lucide', isDeezer && m.isPlaying ? 'pause' : 'play');
+    }
+
+    const coverPlayIcon = document.getElementById('cover-play-pause-icon');
+    const isActuallyPlaying = isDeezer && m.isPlaying;
+
+    if (playIcon) {
+        playIcon.setAttribute('data-lucide', isActuallyPlaying ? 'pause' : 'play');
+    }
+    if (coverPlayIcon) {
+        coverPlayIcon.setAttribute('data-lucide', isActuallyPlaying ? 'pause' : 'play');
     }
 
     updateMusicProgressDomOnly();
