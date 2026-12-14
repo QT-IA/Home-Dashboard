@@ -153,6 +153,28 @@
                 <div id="metro-detailed-list" class="space-y-4"></div>
             </section>
 
+            <!-- SECTION VELIB -->
+            <section id="velib" class="glass-card p-6 space-y-5 lg:col-span-2">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div
+                            class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 shrink-0">
+                            <i data-lucide="bike" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-lg sm:text-xl">Velib Metropole • Paris 20e</h2>
+                            <p class="text-xs text-subtle">Disponibilité des vélos mécaniques, électriques et bornes libres</p>
+                        </div>
+                    </div>
+                    <button onclick="fetchLiveVelib()"
+                        class="theme-pill p-2.5 rounded-xl cursor-pointer hover:border-emerald-500" title="Actualiser">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div id="velib-detailed-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+            </section>
+
         </main>
     </div>
 

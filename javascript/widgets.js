@@ -1,5 +1,5 @@
 /* =========================================================
-   MÉTÉO PARIS 20E, MÉTROS RATP LIGNE 2 & RÉSEAU
+   MÉTÉO PARIS 20E, RÉSEAUX RATP & VELIB' EN TEMPS RÉEL
    ========================================================= */
 
 // Météo
@@ -551,3 +551,165 @@ function refreshMetroTimes() {
   const meta = getActiveLineMeta();
   fetchLiveTransport(meta.stopRef || '', meta.station || '');
 }
+
+// Velib
+const VELIB_LOCAL_URL = 'http://127.0.0.1:5004/api/velib';
+const VELIB_STORAGE_KEY = 'home_dashboard_velib_cache_v1';
+
+let _velibFetchInFlight = false;
+let _velibStationsData = [];
+
+try {
+  const savedVelib = JSON.parse(localStorage.getItem(VELIB_STORAGE_KEY) || 'null');
+  if (Array.isArray(savedVelib?.stations) && savedVelib.stations.length) {
+    _velibStationsData = savedVelib.stations;
+  }
+} catch (_) {
+  // Ignore si localStorage est indisponible ou vide
+}
+
+function renderVelibWidgets() {
+  const stations = _velibStationsData;
+
+  const homeSub = document.getElementById('home-velib-sub');
+  if (homeSub && stations.length) {
+    const first = stations[0];
+    homeSub.textContent = `Plus proche : ${first.name} (${first.distanceM} m)`;
+  }
+
+  const overviewList = document.getElementById('velib-overview-list');
+  if (overviewList) {
+    if (!stations.length) {
+      overviewList.innerHTML = `
+        <div class="sub-card p-4 text-xs font-semibold text-subtle text-center col-span-full w-full">
+          Chargement des stations Velib...
+        </div>
+      `;
+    } else {
+      overviewList.innerHTML = stations
+        .slice(0, 4)
+        .map((s) => `
+          <div class="sub-card p-3.5 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-sm truncate">${s.name}</span>
+              <span class="text-[11px] font-bold text-subtle shrink-0">${s.distanceM} m</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                ${s.totalBikes} velos
+              </span>
+              <span class="theme-pill px-2.5 py-1 rounded-lg text-[11px] inline-flex items-center gap-1">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-sky-500"></i>
+                <span>${s.electric}</span>
+              </span>
+              <span class="theme-pill px-2.5 py-1 rounded-lg text-[11px] inline-flex items-center gap-1">
+                <i data-lucide="wrench" class="w-3.5 h-3.5 text-subtle"></i>
+                <span>${s.mechanical}</span>
+              </span>
+              <span class="theme-pill px-2.5 py-1 rounded-lg text-[11px] inline-flex items-center gap-1">
+                <i data-lucide="parking-square" class="w-3.5 h-3.5 text-emerald-500"></i>
+                <span>${s.docksFree} places</span>
+              </span>
+            </div>
+          </div>
+        `)
+        .join('');
+    }
+  }
+
+  const detailedList = document.getElementById('velib-detailed-list');
+  if (detailedList) {
+    if (!stations.length) {
+      detailedList.innerHTML = `
+        <div class="sub-card p-5 text-center text-xs font-semibold text-subtle col-span-full w-full">
+          Chargement des details Velib...
+        </div>
+      `;
+    } else {
+      detailedList.innerHTML = stations
+        .map((s) => {
+          const statusLabel =
+            s.isRenting && s.isReturning
+              ? 'En service'
+              : s.isRenting
+                ? 'Location seule'
+                : 'Hors service';
+          const statusClass =
+            s.isRenting && s.isReturning
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : 'text-amber-600 dark:text-amber-400';
+
+          return `
+            <div class="sub-card p-4 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="font-extrabold text-sm sm:text-base">${s.name}</div>
+                  <div class="text-xs text-subtle">${s.distanceM} m • ${s.capacity} bornettes au total</div>
+                </div>
+                <span class="text-xs font-bold ${statusClass}">${statusLabel}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="p-2.5 rounded-xl theme-pill">
+                  <div class="text-[10px] text-subtle inline-flex items-center justify-center gap-1">
+                    <i data-lucide="wrench" class="w-3 h-3"></i>
+                    <span>Mecaniques</span>
+                  </div>
+                  <div class="font-extrabold text-sm mt-0.5">${s.mechanical}</div>
+                </div>
+                <div class="p-2.5 rounded-xl theme-pill">
+                  <div class="text-[10px] text-subtle inline-flex items-center justify-center gap-1">
+                    <i data-lucide="zap" class="w-3 h-3 text-sky-500"></i>
+                    <span>Electriques</span>
+                  </div>
+                  <div class="font-extrabold text-sm mt-0.5 text-sky-500">${s.electric}</div>
+                </div>
+                <div class="p-2.5 rounded-xl theme-pill">
+                  <div class="text-[10px] text-subtle inline-flex items-center justify-center gap-1">
+                    <i data-lucide="parking-square" class="w-3 h-3 text-emerald-500"></i>
+                    <span>Places libres</span>
+                  </div>
+                  <div class="font-extrabold text-sm mt-0.5 text-emerald-500">${s.docksFree}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+  }
+
+  if (typeof renderIcons === 'function') {
+    renderIcons();
+  } else if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+async function fetchLiveVelib() {
+  if (_velibFetchInFlight) return;
+  _velibFetchInFlight = true;
+
+  try {
+    const res = await fetch(VELIB_LOCAL_URL, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data?.stations) && data.stations.length) {
+        _velibStationsData = data.stations;
+        try {
+          localStorage.setItem(VELIB_STORAGE_KEY, JSON.stringify({ stations: _velibStationsData }));
+        } catch (_) {}
+      }
+    }
+  } catch (_) {
+    // Garde les donnees deja affichees en cas d'erreur reseau ponctuelle
+  } finally {
+    _velibFetchInFlight = false;
+    renderVelibWidgets();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderVelibWidgets();
+  fetchLiveVelib();
+  setInterval(fetchLiveVelib, 60000);
+});

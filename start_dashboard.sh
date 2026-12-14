@@ -10,6 +10,7 @@ API_SCRIPTS=(
     "$PROJECT_DIR/python/weather_api.py"
     "$PROJECT_DIR/python/transport_api.py"
     "$PROJECT_DIR/python/deezer_api.py"
+    "$PROJECT_DIR/python/velib_api.py"
 )
 
 PIDS=()
