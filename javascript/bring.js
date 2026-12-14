@@ -4,6 +4,7 @@ const BRING_CACHE_STORAGE_KEY = 'home_dashboard_bring_cache';
 
 let _bringState = {
     loading: false,
+    loadingAction: '', // '' | 'add' | 'complete' | 'background'
     error: '',
     lists: [],
     activeListUuid: '',
@@ -20,7 +21,7 @@ try {
     if (savedUuid) {
         _bringState.activeListUuid = savedUuid;
     }
-} catch (_) {}
+} catch (_) { }
 
 function _saveBringCache() {
     try {
@@ -33,7 +34,7 @@ function _saveBringCache() {
                 items: _bringState.items
             })
         );
-    } catch (_) {}
+    } catch (_) { }
 }
 
 function _applyBringPayload(data) {
@@ -48,16 +49,17 @@ function _applyBringPayload(data) {
         _bringState.activeListUuid = data.activeListUuid;
         try {
             localStorage.setItem(BRING_LIST_STORAGE_KEY, data.activeListUuid);
-        } catch (_) {}
+        } catch (_) { }
     }
     if (data.activeListName) _bringState.activeListName = data.activeListName;
     if (Array.isArray(data.items)) _bringState.items = data.items;
     _saveBringCache();
 }
 
-async function fetchBringList(force = false) {
+async function fetchBringList(force = false, action = 'background') {
     if (typeof dashboardState !== 'undefined' && dashboardState.networkOnline === false) return;
     _bringState.loading = true;
+    _bringState.loadingAction = action;
     renderBringWidget();
 
     try {
@@ -73,6 +75,7 @@ async function fetchBringList(force = false) {
         _bringState.error = 'Service Bring! hors ligne (port 5005)';
     } finally {
         _bringState.loading = false;
+        _bringState.loadingAction = '';
         renderBringWidget();
     }
 }
@@ -86,6 +89,7 @@ async function addBringItemFromForm(event) {
     if (!name) return;
 
     _bringState.loading = true;
+    _bringState.loadingAction = 'add';
     renderBringWidget();
 
     try {
@@ -106,6 +110,7 @@ async function addBringItemFromForm(event) {
         _bringState.error = "Impossible d'ajouter l'article.";
     } finally {
         _bringState.loading = false;
+        _bringState.loadingAction = '';
         renderBringWidget();
     }
 }
@@ -113,6 +118,7 @@ async function addBringItemFromForm(event) {
 async function checkBringItem(itemId) {
     if (!itemId) return;
     _bringState.loading = true;
+    _bringState.loadingAction = 'complete';
     renderBringWidget();
 
     try {
@@ -130,6 +136,7 @@ async function checkBringItem(itemId) {
         _bringState.error = "Impossible de cocher l'article.";
     } finally {
         _bringState.loading = false;
+        _bringState.loadingAction = '';
         renderBringWidget();
     }
 }
@@ -138,7 +145,7 @@ function onBringListChange(newUuid) {
     _bringState.activeListUuid = newUuid;
     try {
         localStorage.setItem(BRING_LIST_STORAGE_KEY, newUuid);
-    } catch (_) {}
+    } catch (_) { }
     fetchBringList(true);
 }
 
@@ -161,60 +168,78 @@ function renderBringWidget() {
             ? `<select onchange="onBringListChange(this.value)"
                 class="theme-pill px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
                 ${_bringState.lists
-                    .map(
-                        (l) =>
-                            `<option value="${l.uuid}" ${l.uuid === _bringState.activeListUuid ? 'selected' : ''}>${l.name}</option>`
-                    )
-                    .join('')}
+                .map(
+                    (l) =>
+                        `<option value="${l.uuid}" ${l.uuid === _bringState.activeListUuid ? 'selected' : ''}>${l.name}</option>`
+                )
+                .join('')}
                </select>`
             : '';
 
-    const visibleItems = isBlock ? items : items.slice(0, 3);
+    let statusBadgeHtml = '';
+    if (_bringState.loading && _bringState.loadingAction === 'add') {
+        statusBadgeHtml = `
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Ajout</span>
+            </span>
+        `;
+    } else if (_bringState.loading && _bringState.loadingAction === 'complete') {
+        statusBadgeHtml = `
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                <span>Suppression</span>
+            </span>
+        `;
+    }
+
+    const visibleItems = items;
+
+    const scrollBoxClass = isBlock
+        ? 'max-h-[156px] overflow-y-auto pr-1'
+        : 'max-h-[120px] overflow-y-auto pr-1';
 
     const itemsHtml = visibleItems.length
-        ? `<div class="${isBlock ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'space-y-2'}">
-            ${visibleItems
-                .map((it) => {
-                    const safeId = String(it.itemId || it.name).replace(/"/g, '&quot;');
-                    return `
-                        <button type="button" onclick="checkBringItem('${safeId}')"
-                            title="Marquer comme acheté"
-                            class="sub-card w-full px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left hover:border-teal-500/60 cursor-pointer">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-4 h-4 rounded-md border border-teal-500/60 flex items-center justify-center shrink-0"></span>
-                                <span class="text-xs sm:text-sm font-bold truncate">${it.name}</span>
-                            </div>
-                            ${
-                                it.spec
-                                    ? `<span class="theme-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold text-subtle shrink-0">${it.spec}</span>`
-                                    : ''
-                            }
-                        </button>
-                    `;
-                })
-                .join('')}
+        ? `<div class="${scrollBoxClass}">
+            <div class="${isBlock ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'space-y-2'}">
+                ${visibleItems
+            .map((it) => {
+                const safeId = String(it.itemId || it.name).replace(/"/g, '&quot;');
+                return `
+                            <button type="button" onclick="checkBringItem('${safeId}')"
+                                title="Marquer comme acheté"
+                                class="sub-card w-full px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left hover:border-teal-500/60 cursor-pointer">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-4 h-4 rounded-md border border-teal-500/60 flex items-center justify-center shrink-0"></span>
+                                    <span class="text-xs sm:text-sm font-bold truncate">${it.name}</span>
+                                </div>
+                                ${it.spec
+                        ? `<span class="theme-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold text-subtle shrink-0">${it.spec}</span>`
+                        : ''
+                    }
+                            </button>
+                        `;
+            })
+            .join('')}
+            </div>
            </div>`
         : `<div class="sub-card p-4 text-xs font-semibold text-subtle text-center">
             ${_bringState.error || 'Aucun article à acheter pour le moment.'}
            </div>`;
 
-    const extraSubNote =
-        !isBlock && items.length > 3
-            ? `<div class="text-[11px] font-semibold text-subtle">+ ${items.length - 3} autre${items.length - 3 > 1 ? 's' : ''} article${items.length - 3 > 1 ? 's' : ''}</div>`
-            : '';
+    const extraSubNote = '';
 
     const quickAddHtml = `
-        <form onsubmit="addBringItemFromForm(event)" class="flex items-center gap-2">
+        <form onsubmit="addBringItemFromForm(event)" class="flex items-center gap-2.5 pt-0.5">
             <input id="bring-new-item-input" type="text" placeholder="Ajouter un article..."
-                class="sub-card flex-1 min-w-0 px-3 py-2 text-xs font-semibold outline-none focus:border-teal-500" />
-            ${
-                isBlock
-                    ? `<input id="bring-new-spec-input" type="text" placeholder="Qté / note"
-                        class="sub-card w-28 sm:w-36 px-3 py-2 text-xs font-semibold outline-none focus:border-teal-500" />`
-                    : ''
-            }
+                class="sub-card flex-1 min-w-0 px-3.5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold outline-none focus:border-teal-500" />
+            ${isBlock
+            ? `<input id="bring-new-spec-input" type="text" placeholder="Qté / note"
+                        class="sub-card w-32 sm:w-44 px-3.5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold outline-none focus:border-teal-500" />`
+            : ''
+        }
             <button type="submit" title="Ajouter"
-                class="px-3 py-2 rounded-xl text-xs font-extrabold text-white bg-teal-600 hover:bg-teal-500 cursor-pointer shrink-0">
+                class="px-4 py-2.5 sm:py-3 rounded-xl text-sm font-extrabold text-white bg-teal-600 hover:bg-teal-500 cursor-pointer shrink-0">
                 +
             </button>
         </form>
@@ -222,18 +247,13 @@ function renderBringWidget() {
 
     container.innerHTML = `
         <div class="space-y-3 my-auto">
-            ${
-                listSelectHtml || _bringState.loading
-                    ? `<div class="flex items-center justify-between gap-2">
+            ${listSelectHtml || statusBadgeHtml
+            ? `<div class="flex items-center justify-between gap-2">
                         ${listSelectHtml || '<span></span>'}
-                        ${
-                            _bringState.loading
-                                ? `<span class="text-[11px] font-bold text-teal-600 dark:text-teal-400">Synchro...</span>`
-                                : ''
-                        }
+                        ${statusBadgeHtml}
                        </div>`
-                    : ''
-            }
+            : ''
+        }
             ${itemsHtml}
             ${extraSubNote}
             ${quickAddHtml}
@@ -249,6 +269,6 @@ function renderBringWidget() {
 
 document.addEventListener('DOMContentLoaded', () => {
     renderBringWidget();
-    fetchBringList(false);
-    setInterval(() => fetchBringList(false), 60000);
+    fetchBringList(false, 'background');
+    setInterval(() => fetchBringList(false, 'background'), 60000);
 });
