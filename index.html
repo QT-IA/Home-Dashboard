@@ -49,12 +49,6 @@
                     <span id="theme-label">Mode Sombre</span>
                 </button>
 
-                <button id="btn-rain-alert" onclick="triggerRainAlert()" aria-pressed="false"
-                    class="theme-pill px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer transition-colors duration-200">
-                    <i data-lucide="cloud-rain" class="w-4 h-4 text-sky-500"></i>
-                    <span id="rain-alert-label">Alerte Pluie</span>
-                </button>
-
                 <div id="network-badge"
                     class="theme-pill px-4 py-2.5 rounded-2xl text-xs flex items-center gap-3 transition-colors">
                     <i id="network-icon" data-lucide="wifi" class="w-5 h-5 text-emerald-500 shrink-0 transition-colors"></i>
@@ -283,6 +277,12 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
+                            <button id="btn-rain-alert" type="button" onclick="triggerRainAlert()" aria-pressed="false"
+                                title="Activer ou désactiver l'alerte pluie"
+                                class="weather-rain-pill px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all duration-200">
+                                <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-sky-500"></i>
+                                <span id="rain-alert-label">Alerte Pluie</span>
+                            </button>
                             <button type="button" data-toggle-size="weather" title="Réduire en sous-bloc / Agrandir en bloc"
                                 class="theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer">
                                 <i data-lucide="maximize-2" class="w-4 h-4"></i>

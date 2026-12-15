@@ -33,11 +33,6 @@
             </div>
 
             <div class="flex items-center gap-2.5">
-                <button id="btn-rain-alert" onclick="triggerRainAlert()" aria-pressed="false"
-                    class="theme-pill px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer transition-all hover:opacity-95">
-                    <i data-lucide="cloud-rain" class="w-4 h-4 text-sky-500"></i>
-                    <span id="rain-alert-label">Alerte Pluie</span>
-                </button>
                 <button id="theme-toggle-btn" onclick="toggleTheme()"
                     class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer">
                     <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-indigo-500"></i>
@@ -61,6 +56,12 @@
                             <p id="weather-desc-detail" class="text-xs text-subtle">Chargement météo...</p>
                         </div>
                     </div>
+                    <button id="btn-rain-alert" type="button" onclick="triggerRainAlert()" aria-pressed="false"
+                        title="Activer ou désactiver l'alerte pluie"
+                        class="weather-rain-pill px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all duration-200">
+                        <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-sky-500"></i>
+                        <span id="rain-alert-label">Alerte Pluie</span>
+                    </button>
                     <span id="weather-temp" class="text-4xl font-extrabold">9°C</span>
                 </div>
 

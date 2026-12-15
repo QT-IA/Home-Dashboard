@@ -394,3 +394,34 @@ html[data-theme="dark"] .edit-size-badge {
   background: rgba(56, 189, 248, 0.22);
   color: #7dd3fc;
 }
+
+.weather-rain-pill {
+  background: rgba(14, 165, 233, 0.1);
+  border: 1px solid rgba(14, 165, 233, 0.35);
+  color: #0369a1;
+}
+
+html[data-theme="dark"] .weather-rain-pill {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+}
+
+.weather-rain-pill:hover {
+  background: rgba(14, 165, 233, 0.18);
+  border-color: rgba(14, 165, 233, 0.6);
+}
+
+.weather-rain-pill[aria-pressed="true"] {
+  background: rgba(14, 165, 233, 0.28);
+  border-color: #0284c7;
+  color: #0c4a6e;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+}
+
+html[data-theme="dark"] .weather-rain-pill[aria-pressed="true"] {
+  background: rgba(14, 165, 233, 0.32);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
