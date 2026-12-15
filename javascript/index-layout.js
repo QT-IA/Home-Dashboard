@@ -3,6 +3,18 @@
     const LONG_PRESS_MS = 420;
     const MAX_PER_ROW = 2;
 
+    const WIDGET_META = {
+        lights: { label: 'Éclairage', icon: 'lightbulb', color: 'text-amber-500' },
+        music: { label: 'Musique', icon: 'headphones', color: 'text-violet-500' },
+        weather: { label: 'Météo', icon: 'cloud-sun', color: 'text-sky-500' },
+        transport: { label: 'Métros', icon: 'train-front', color: 'text-blue-500' },
+        velib: { label: "Vélib'", icon: 'bike', color: 'text-emerald-500' },
+        bring: { label: 'Bring!', icon: 'shopping-cart', color: 'text-teal-500' }
+    };
+
+    let isEditMode = false;
+    let hiddenWidgets = new Set();
+
     const drag = {
         timer: null,
         armed: null,
@@ -25,6 +37,10 @@
         return Array.from(row.querySelectorAll(':scope > [data-widget-id]'));
     }
 
+    function getVisibleRowWidgets(row) {
+        return getRowWidgets(row).filter((w) => !hiddenWidgets.has(w.getAttribute('data-widget-id')));
+    }
+
     function getWidgetAlign(w) {
         return w.getAttribute('data-col-align') === 'right' ? 'right' : 'left';
     }
@@ -33,10 +49,89 @@
         w.setAttribute('data-col-align', align === 'right' ? 'right' : 'left');
     }
 
+    function ensureWidgetEditControls(w) {
+        const id = w.getAttribute('data-widget-id');
+        const toggleSizeBtn = w.querySelector('[data-toggle-size]');
+        if (!toggleSizeBtn) return;
+
+        const actionsGroup = toggleSizeBtn.parentElement;
+        if (!actionsGroup) return;
+
+        // Bouton agrandir/réduire : visible uniquement en mode édition (ou laisse-le toujours visible en retirant hidden)
+        toggleSizeBtn.classList.toggle('hidden', !isEditMode);
+
+        // Bouton masquer le bloc
+        let hideBtn = actionsGroup.querySelector('[data-hide-widget]');
+        if (!hideBtn) {
+            hideBtn = document.createElement('button');
+            hideBtn.type = 'button';
+            hideBtn.setAttribute('data-hide-widget', id);
+            hideBtn.title = 'Masquer ce bloc';
+            hideBtn.className =
+                'theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer hover:border-rose-400 text-rose-500';
+            hideBtn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i>`;
+            actionsGroup.insertBefore(hideBtn, toggleSizeBtn);
+        }
+        hideBtn.classList.toggle('hidden', !isEditMode);
+
+        // Badge poignée glisser-déposer en mode édition
+        let dragBadge = actionsGroup.querySelector('[data-drag-handle]');
+        if (!dragBadge) {
+            dragBadge = document.createElement('span');
+            dragBadge.setAttribute('data-drag-handle', id);
+            dragBadge.title = 'Maintenir et glisser pour déplacer';
+            dragBadge.className =
+                'px-2 py-2 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-500 border border-sky-500/30 flex items-center gap-1 select-none';
+            dragBadge.innerHTML = `<i data-lucide="grip-vertical" class="w-4 h-4"></i>`;
+            actionsGroup.insertBefore(dragBadge, hideBtn);
+        }
+        dragBadge.classList.toggle('hidden', !isEditMode);
+    }
+
+    function renderEditVisibilityBar() {
+        const bar = document.getElementById('edit-widgets-visibility-bar');
+        if (!bar) return;
+
+        const allWidgets = Array.from(document.querySelectorAll('[data-widget-id]'));
+        bar.innerHTML = allWidgets
+            .map((w) => {
+                const id = w.getAttribute('data-widget-id');
+                const meta = WIDGET_META[id] || { label: id, icon: 'box', color: 'text-sky-500' };
+                const isVisible = !hiddenWidgets.has(id);
+                const mode = w.getAttribute('data-view-mode') || 'sub';
+                const modeLabel = mode === 'block' ? 'Grand' : 'Petit';
+
+                return `
+                    <button type="button" onclick="toggleWidgetVisibility('${id}')"
+                        class="edit-widget-pill ${isVisible ? 'is-visible' : 'is-hidden'}">
+                        <i data-lucide="${isVisible ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5 ${
+                            isVisible ? 'text-sky-400' : 'opacity-70'
+                        }"></i>
+                        <i data-lucide="${meta.icon}" class="w-3.5 h-3.5 ${meta.color}"></i>
+                        <span>${meta.label}</span>
+                        ${
+                            isVisible
+                                ? `<span class="edit-size-badge">${modeLabel}</span>`
+                                : `<span class="text-[10px] opacity-75">(masqué)</span>`
+                        }
+                    </button>
+                `;
+            })
+            .join('');
+    }
+
     function syncRowGrid(row) {
-        const widgets = getRowWidgets(row);
+        const allWidgets = getRowWidgets(row);
+        allWidgets.forEach((w) => {
+            const id = w.getAttribute('data-widget-id');
+            w.classList.toggle('widget-hidden-by-user', hiddenWidgets.has(id));
+            ensureWidgetEditControls(w);
+        });
+
+        const widgets = getVisibleRowWidgets(row);
         const count = widgets.length;
 
+        row.classList.toggle('hidden', count === 0);
         row.classList.remove('grid-cols-1', 'lg:grid-cols-2');
         row.classList.add('grid-cols-1', 'lg:grid-cols-2');
 
@@ -60,6 +155,7 @@
 
             const btn = w.querySelector('[data-toggle-size]');
             if (btn) {
+                btn.title = viewMode === 'block' ? 'Réduire en petit bloc' : 'Agrandir en grand bloc';
                 btn.innerHTML = `<i data-lucide="${viewMode === 'block' ? 'minimize-2' : 'maximize-2'}" class="w-4 h-4"></i>`;
             }
 
@@ -97,6 +193,8 @@
                 });
             }
         });
+
+        renderEditVisibilityBar();
 
         if (typeof window.renderIcons === 'function') {
             window.renderIcons();
@@ -147,7 +245,15 @@
         });
 
         try {
-            localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify({ rows: rowsData, modes, aligns }));
+            localStorage.setItem(
+                LAYOUT_STORAGE_KEY,
+                JSON.stringify({
+                    rows: rowsData,
+                    modes,
+                    aligns,
+                    hidden: Array.from(hiddenWidgets)
+                })
+            );
         } catch (_) {}
     }
 
@@ -160,6 +266,12 @@
             saved = JSON.parse(localStorage.getItem(LAYOUT_STORAGE_KEY) || 'null');
         } catch (_) {
             saved = null;
+        }
+
+        if (saved && Array.isArray(saved.hidden)) {
+            hiddenWidgets = new Set(saved.hidden);
+        } else {
+            hiddenWidgets = new Set();
         }
 
         if (!saved || !Array.isArray(saved.rows) || !saved.rows.length) {
@@ -216,6 +328,51 @@
         syncAllRows();
     }
 
+    function rerenderWidgetContent(widgetId) {
+        if (widgetId === 'velib' && typeof window.renderVelibWidgets === 'function') {
+            window.renderVelibWidgets();
+        }
+        if (widgetId === 'weather' && typeof window.renderWeatherForecast === 'function') {
+            window.renderWeatherForecast();
+        }
+        if (widgetId === 'transport' && typeof window.renderMetroWidgets === 'function') {
+            window.renderMetroWidgets();
+        }
+        if (widgetId === 'bring' && typeof window.renderBringWidget === 'function') {
+            window.renderBringWidget();
+        }
+    }
+
+    function toggleWidgetVisibility(widgetId) {
+        const widget = document.querySelector(`[data-widget-id="${widgetId}"]`);
+        if (!widget) return;
+
+        if (hiddenWidgets.has(widgetId)) {
+            hiddenWidgets.delete(widgetId);
+            const viewMode = widget.getAttribute('data-view-mode') || 'sub';
+            const parentRow = widget.parentElement;
+
+            // Si le bloc réaffiché est en mode 'sub', essaie de le placer à côté d'un autre bloc 'sub' seul
+            if (viewMode === 'sub' && parentRow && getVisibleRowWidgets(parentRow).length === 1) {
+                const targetRow = getRows().find((r) => {
+                    if (r === parentRow) return false;
+                    const vis = getVisibleRowWidgets(r);
+                    return vis.length === 1 && (vis[0].getAttribute('data-view-mode') || 'sub') === 'sub';
+                });
+                if (targetRow && getRowWidgets(targetRow).length < MAX_PER_ROW) {
+                    targetRow.appendChild(widget);
+                    if (getRowWidgets(parentRow).length === 0) parentRow.remove();
+                }
+            }
+        } else {
+            hiddenWidgets.add(widgetId);
+        }
+
+        syncAllRows();
+        saveLayout();
+        rerenderWidgetContent(widgetId);
+    }
+
     function toggleWidgetSize(widgetId) {
         const widget = document.querySelector(`[data-widget-id="${widgetId}"]`);
         if (!widget) return;
@@ -234,8 +391,12 @@
         } else if (next === 'sub' && parentRow && getRowWidgets(parentRow).length === 1) {
             const targetRow = getRows().find((r) => {
                 if (r === parentRow) return false;
-                const rWidgets = getRowWidgets(r);
-                return rWidgets.length === 1 && (rWidgets[0].getAttribute('data-view-mode') || 'sub') === 'sub';
+                const rWidgets = getVisibleRowWidgets(r);
+                return (
+                    rWidgets.length === 1 &&
+                    getRowWidgets(r).length < MAX_PER_ROW &&
+                    (rWidgets[0].getAttribute('data-view-mode') || 'sub') === 'sub'
+                );
             });
             if (targetRow) {
                 targetRow.appendChild(widget);
@@ -245,19 +406,32 @@
 
         syncAllRows();
         saveLayout();
+        rerenderWidgetContent(widgetId);
+    }
 
-        if (widgetId === 'velib' && typeof window.renderVelibWidgets === 'function') {
-            window.renderVelibWidgets();
-        }
-        if (widgetId === 'weather' && typeof window.renderWeatherForecast === 'function') {
-            window.renderWeatherForecast();
-        }
-        if (widgetId === 'transport' && typeof window.renderMetroWidgets === 'function') {
-            window.renderMetroWidgets();
-        }
-        if (widgetId === 'bring' && typeof window.renderBringWidget === 'function') {
-            window.renderBringWidget();
-        }
+    function toggleDashboardEditMode(forceState) {
+        isEditMode = typeof forceState === 'boolean' ? forceState : !isEditMode;
+
+        document.body.classList.toggle('dashboard-editing', isEditMode);
+
+        const btn = document.getElementById('btn-edit-mode');
+        const label = document.getElementById('edit-mode-label');
+        const icon = document.getElementById('edit-mode-icon');
+        const toolbar = document.getElementById('edit-mode-toolbar');
+
+        if (btn) btn.setAttribute('aria-pressed', isEditMode ? 'true' : 'false');
+        if (label) label.textContent = isEditMode ? 'Terminer' : 'Éditer';
+        if (icon) icon.setAttribute('data-lucide', isEditMode ? 'check' : 'layout-template');
+        if (toolbar) toolbar.classList.toggle('hidden', !isEditMode);
+
+        syncAllRows();
+    }
+
+    function resetDashboardLayout() {
+        try {
+            localStorage.removeItem(LAYOUT_STORAGE_KEY);
+        } catch (_) {}
+        window.location.reload();
     }
 
     function animateShift(el) {
@@ -290,17 +464,16 @@
         const widget = drag.armed;
         if (!widget) return;
 
-        const rows = getRows();
+        const rows = getRows().filter((r) => !r.classList.contains('hidden'));
         const sourceRow = widget.parentElement;
         if (!sourceRow) return;
 
         for (const targetRow of rows) {
             const rect = targetRow.getBoundingClientRect();
             if (clientY >= rect.top - 12 && clientY <= rect.bottom + 12) {
-                const rowWidgets = getRowWidgets(targetRow);
+                const rowWidgets = getVisibleRowWidgets(targetRow);
                 const midX = rect.left + rect.width / 2;
 
-                // 1. Même ligne : échange gauche/droite ou alignement gauche/droite si seul
                 if (targetRow === sourceRow) {
                     if (rowWidgets.length === 2) {
                         const first = rowWidgets[0];
@@ -324,8 +497,7 @@
                     return;
                 }
 
-                // 2. Autre ligne avec place (< 2 widgets) : rejoint et s'aligne à gauche ou à droite
-                if (rowWidgets.length < MAX_PER_ROW) {
+                if (getRowWidgets(targetRow).length < MAX_PER_ROW) {
                     const targetAlign = clientX < midX ? 'left' : 'right';
                     setWidgetAlign(widget, targetAlign);
                     if (targetAlign === 'left' && rowWidgets[0]) {
@@ -338,7 +510,6 @@
                     return;
                 }
 
-                // 3. Autre ligne déjà pleine (2 widgets) : échange avec le widget ciblé
                 if (rowWidgets.length === MAX_PER_ROW && (widget.getAttribute('data-view-mode') || 'sub') === 'sub') {
                     const targetWidget = clientX < midX ? rowWidgets[0] : rowWidgets[1];
                     if (targetWidget && targetWidget !== widget && (targetWidget.getAttribute('data-view-mode') || 'sub') === 'sub') {
@@ -362,7 +533,7 @@
         const main = getMain();
         if (!row || !main) return;
 
-        const siblings = getRows().filter((r) => r !== row);
+        const siblings = getRows().filter((r) => r !== row && !r.classList.contains('hidden'));
         for (const target of siblings) {
             const rect = target.getBoundingClientRect();
             const midY = rect.top + rect.height / 2;
@@ -382,19 +553,29 @@
         }
     }
 
-    function bindSizeButtons() {
+    function bindActionButtons() {
         document.addEventListener('click', (e) => {
-            const btn = e.target.closest('[data-toggle-size]');
-            if (!btn) return;
-            e.preventDefault();
-            e.stopPropagation();
-            toggleWidgetSize(btn.getAttribute('data-toggle-size'));
+            const sizeBtn = e.target.closest('[data-toggle-size]');
+            if (sizeBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleWidgetSize(sizeBtn.getAttribute('data-toggle-size'));
+                return;
+            }
+
+            const hideBtn = e.target.closest('[data-hide-widget]');
+            if (hideBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleWidgetVisibility(hideBtn.getAttribute('data-hide-widget'));
+            }
         });
     }
 
     function bindInteractions() {
         document.querySelectorAll('[data-widget-id]').forEach((widget) => {
             widget.addEventListener('pointerdown', (e) => {
+                if (!isEditMode) return;
                 if (e.button !== undefined && e.button !== 0) return;
                 if (e.target.closest('a, button, input, select, textarea')) return;
                 e.stopPropagation();
@@ -404,14 +585,21 @@
                 drag.startY = e.clientY;
                 const row = widget.closest('.dashboard-row');
                 const viewMode = widget.getAttribute('data-view-mode') || 'sub';
-                const isStandaloneBlock = row && getRowWidgets(row).length === 1 && viewMode === 'block';
+                const isStandaloneBlock = row && getVisibleRowWidgets(row).length === 1 && viewMode === 'block';
 
-                drag.timer = setTimeout(() => {
+                const armTarget = () => {
                     drag.armed = isStandaloneBlock ? row : widget;
                     drag.mode = isStandaloneBlock ? 'row' : 'widget';
                     drag.armed.classList.add('drag-armed');
                     drag.armed.style.touchAction = 'none';
-                }, LONG_PRESS_MS);
+                };
+
+                // En mode édition : prise immédiate (ou léger délai sur tactile pour éviter les faux mouvements)
+                if (e.pointerType === 'touch') {
+                    drag.timer = setTimeout(armTarget, 140);
+                } else {
+                    armTarget();
+                }
             });
 
             widget.addEventListener('click', (e) => {
@@ -436,8 +624,14 @@
             return;
         }
 
-        drag.moved = true;
-        drag.armed.classList.add('drag-lifting');
+        const dx = Math.abs(e.clientX - drag.startX);
+        const dy = Math.abs(e.clientY - drag.startY);
+        if (dx > 5 || dy > 5) {
+            drag.moved = true;
+            drag.armed.classList.add('drag-lifting');
+        }
+
+        if (!drag.moved) return;
 
         if (drag.mode === 'row') {
             moveRowAtPoint(e.clientY);
@@ -456,9 +650,13 @@
 
     window.addEventListener('pointercancel', resetDrag);
 
+    window.toggleDashboardEditMode = toggleDashboardEditMode;
+    window.toggleWidgetVisibility = toggleWidgetVisibility;
+    window.resetDashboardLayout = resetDashboardLayout;
+
     document.addEventListener('DOMContentLoaded', () => {
         restoreLayout();
-        bindSizeButtons();
+        bindActionButtons();
         bindInteractions();
     });
 })();

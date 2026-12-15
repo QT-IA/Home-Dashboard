@@ -303,3 +303,94 @@ html[data-theme="dark"] .drag-lifting {
 .cover-play-btn:active {
   transform: translate(-50%, -50%) scale(0.96) !important;
 }
+
+#btn-edit-mode[aria-pressed="true"] {
+  background-color: rgba(14, 165, 233, 0.2);
+  border-color: rgba(14, 165, 233, 0.65);
+  color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+html[data-theme="dark"] #btn-edit-mode[aria-pressed="true"] {
+  color: #38bdf8;
+}
+
+body.dashboard-editing [data-widget-id] {
+  border-style: dashed !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  cursor: grab;
+  position: relative;
+}
+
+body.dashboard-editing [data-widget-id]:hover {
+  border-color: rgba(14, 165, 233, 0.95) !important;
+  box-shadow: 0 16px 36px -10px rgba(14, 165, 233, 0.22);
+}
+
+body.dashboard-editing [data-widget-id]:active {
+  cursor: grabbing;
+}
+
+.widget-hidden-by-user {
+  display: none !important;
+}
+
+#edit-mode-toolbar {
+  border-color: rgba(14, 165, 233, 0.45);
+}
+
+html[data-theme="dark"] #edit-mode-toolbar {
+  background: rgba(18, 27, 46, 0.96);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.edit-widget-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.edit-widget-pill.is-visible {
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(14, 165, 233, 0.55);
+  color: #0f172a;
+}
+
+html[data-theme="dark"] .edit-widget-pill.is-visible {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+}
+
+.edit-widget-pill.is-hidden {
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+  color: #64748b;
+  opacity: 0.78;
+}
+
+html[data-theme="dark"] .edit-widget-pill.is-hidden {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #94a3b8;
+}
+
+.edit-size-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(14, 165, 233, 0.18);
+  color: #0284c7;
+}
+
+html[data-theme="dark"] .edit-size-badge {
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
