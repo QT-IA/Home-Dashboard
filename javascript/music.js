@@ -505,6 +505,18 @@ function applyAppThemeColors(activeApp) {
         }
     }
 
+    const hoverHex = isDeezer ? 'rgba(124, 58, 237, 0.55)' : 'rgba(249, 115, 22, 0.55)';
+
+    const backLink = document.getElementById('music-back-link');
+    if (backLink) {
+        backLink.onmouseenter = () => {
+            backLink.style.borderColor = hoverHex;
+        };
+        backLink.onmouseleave = () => {
+            backLink.style.borderColor = '';
+        };
+    }
+
     const detailsLink = document.getElementById('music-details-link');
     if (detailsLink) {
         const hoverHex = isDeezer ? 'rgba(124, 58, 237, 0.55)' : 'rgba(249, 115, 22, 0.55)';

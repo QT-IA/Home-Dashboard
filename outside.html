@@ -9,6 +9,8 @@
         (function () {
             const saved = localStorage.getItem('home_dashboard_theme') || 'light';
             document.documentElement.setAttribute('data-theme', saved);
+            const savedUiTheme = localStorage.getItem('home_dashboard_ui_theme') || 'classic';
+            document.documentElement.setAttribute('data-ui-theme', savedUiTheme);
         })();
     </script>
     <script src="https://cdn.tailwindcss.com"></script>

@@ -24,6 +24,101 @@
         moved: false
     };
 
+    const UI_THEME_STORAGE_KEY = 'home_dashboard_ui_theme';
+
+    const UI_THEMES = [
+        {
+            id: 'classic',
+            label: 'Classique',
+            swatches: ['#38bdf8', '#e2e8f0', '#0f172a']
+        },
+        {
+            id: 'wood-forest',
+            label: 'Vert / Orange / Bois',
+            swatches: ['#16a34a', '#f97316', '#92400e']
+        },
+        {
+            id: 'amber-dusk',
+            label: 'Ambre & Crépuscule',
+            swatches: ['#f59e0b', '#fb7185', '#4c1d95']
+        },
+        {
+            id: 'cyber-neon',
+            label: 'Néon / Cyber',
+            swatches: ['#22d3ee', '#a855f7', '#091326']
+        }
+    ];
+
+    function getActiveUiTheme() {
+        try {
+            const saved = localStorage.getItem(UI_THEME_STORAGE_KEY);
+            if (UI_THEMES.some((t) => t.id === saved)) return saved;
+        } catch (_) {}
+        return document.documentElement.getAttribute('data-ui-theme') || 'classic';
+    }
+
+    function applyUiTheme(themeId, persist = true) {
+        const valid = UI_THEMES.some((t) => t.id === themeId) ? themeId : 'classic';
+        document.documentElement.setAttribute('data-ui-theme', valid);
+        if (persist) {
+            try {
+                localStorage.setItem(UI_THEME_STORAGE_KEY, valid);
+            } catch (_) {}
+        }
+        renderEditThemesBar();
+        if (typeof window.renderIcons === 'function') {
+            window.renderIcons();
+        } else if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
+    }
+
+    function renderEditThemesBar() {
+        const bar = document.getElementById('edit-themes-bar');
+        if (!bar) return;
+
+        const current = getActiveUiTheme();
+        bar.innerHTML = UI_THEMES.map((theme) => {
+            const active = current === theme.id;
+            const dotsHtml = theme.swatches
+                .map((c) => `<span class="theme-swatch-dot" style="background-color: ${c};"></span>`)
+                .join('');
+
+            return `
+                <button type="button" data-ui-theme-choice="${theme.id}"
+                    aria-pressed="${active ? 'true' : 'false'}"
+                    class="edit-theme-chip ${active ? 'is-active' : ''}">
+                    <span class="theme-swatch-dots">${dotsHtml}</span>
+                    <span>${theme.label}</span>
+                </button>
+            `;
+        }).join('');
+    }
+
+    function syncTransportHeaderForVisibleLines() {
+        if (typeof window.renderMetroWidgets === 'function') {
+            window.renderMetroWidgets();
+            return;
+        }
+
+        const transportWidget = document.querySelector('[data-widget-id="transport"]');
+        if (!transportWidget) return;
+
+        const badge = transportWidget.querySelector('#home-transport-badge');
+        const titleEl = transportWidget.querySelector('#home-transport-title');
+        if (!badge || !titleEl) return;
+
+        const viewMode = transportWidget.getAttribute('data-view-mode') || 'sub';
+        const contentEl = badge.querySelector('.transport-badge-content') || badge;
+
+        if (viewMode !== 'block') {
+            badge.dataset.badgeState = 'line-2';
+            badge.classList.add('is-line-number');
+            contentEl.innerHTML = '2';
+            titleEl.textContent = 'Ligne 2 • Alexandre Dumas';
+        }
+    }
+
     function getMain() {
         return document.querySelector('main.space-y-6');
     }
@@ -195,6 +290,7 @@
         });
 
         renderEditVisibilityBar();
+        syncTransportHeaderForVisibleLines();
 
         if (typeof window.renderIcons === 'function') {
             window.renderIcons();
@@ -228,6 +324,7 @@
         });
 
         getRows().forEach(syncRowGrid);
+        renderEditThemesBar();
     }
 
     function saveLayout() {
@@ -326,6 +423,7 @@
         main.innerHTML = '';
         main.appendChild(fragment);
         syncAllRows();
+        renderEditThemesBar();
     }
 
     function rerenderWidgetContent(widgetId) {
@@ -430,6 +528,7 @@
     function resetDashboardLayout() {
         try {
             localStorage.removeItem(LAYOUT_STORAGE_KEY);
+            localStorage.removeItem(UI_THEME_STORAGE_KEY);
         } catch (_) {}
         window.location.reload();
     }
@@ -569,6 +668,14 @@
                 e.stopPropagation();
                 toggleWidgetVisibility(hideBtn.getAttribute('data-hide-widget'));
             }
+
+            const themeBtn = e.target.closest('[data-ui-theme-choice]');
+            if (themeBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                applyUiTheme(themeBtn.getAttribute('data-ui-theme-choice'));
+                return;
+            }
         });
     }
 
@@ -653,6 +760,7 @@
     window.toggleDashboardEditMode = toggleDashboardEditMode;
     window.toggleWidgetVisibility = toggleWidgetVisibility;
     window.resetDashboardLayout = resetDashboardLayout;
+    window.applyUiTheme = applyUiTheme;
 
     document.addEventListener('DOMContentLoaded', () => {
         restoreLayout();

@@ -454,14 +454,46 @@ function renderMetroWidgets() {
   const homeTitle = document.getElementById('home-transport-title');
   const homeSub = document.getElementById('home-transport-sub');
 
-  if (homeBadge && homeTitle && homeSub) {
-    // Badge Ligne 2 en bleu par défaut même pendant le chargement
-    homeBadge.textContent = meta.code || '2';
-    homeBadge.setAttribute('style', `background-color: ${accent}; color: ${onAccentText};`);
+  const transportSection = document.getElementById('transport');
+  const isTransportBlock = transportSection?.getAttribute('data-view-mode') === 'block';
+  const hasSecondLine =
+    isTransportBlock &&
+    Array.isArray(_charonneLine9Departures) &&
+    _charonneLine9Departures.length > 0;
 
-    const displayStation = meta.station || dashboardState.transportCatalog?.default_selection?.station || 'Alexandre Dumas';
-    const displayLine = meta.lineName || dashboardState.transportCatalog?.default_selection?.line || 'Ligne 2';
-    homeTitle.textContent = `${displayLine} • ${displayStation}`;
+  if (homeBadge && homeTitle && homeSub) {
+    const contentEl = homeBadge.querySelector('.transport-badge-content') || homeBadge;
+    const lineCode = meta.code || '2';
+    const nextStateKey = hasSecondLine ? 'multi-metro' : `line-${lineCode}`;
+
+    if (homeBadge.dataset.badgeState !== nextStateKey) {
+      homeBadge.dataset.badgeState = nextStateKey;
+
+      if (hasSecondLine) {
+        homeBadge.removeAttribute('style');
+        homeBadge.classList.remove('is-line-number');
+        contentEl.innerHTML = `<i data-lucide="train-front" class="w-5 h-5"></i>`;
+      } else {
+        homeBadge.classList.add('is-line-number');
+        homeBadge.setAttribute('style', `background-color: ${accent}; color: ${onAccentText};`);
+        contentEl.textContent = lineCode;
+      }
+    }
+
+    if (hasSecondLine) {
+      homeTitle.textContent = 'Métros • Alexandre Dumas & Charonne';
+    } else {
+      const displayStation =
+        meta.station ||
+        dashboardState.transportCatalog?.default_selection?.station ||
+        'Alexandre Dumas';
+      const displayLine =
+        meta.lineName ||
+        dashboardState.transportCatalog?.default_selection?.line ||
+        'Ligne 2';
+      homeTitle.textContent = `${displayLine} • ${displayStation}`;
+    }
+
     homeSub.className = `text-xs sm:text-sm font-medium ${tStyle.textClass}`;
     homeSub.textContent = trafficLabel;
   }
@@ -590,6 +622,7 @@ function renderMetroWidgets() {
       detailedList.innerHTML = detailCardsHtml + (isLoading ? getBottomBlueSpinnerHtml() : '');
     }
   }
+  renderIcons();
 }
 
 function refreshMetroTimes() {

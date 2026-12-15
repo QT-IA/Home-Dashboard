@@ -16,6 +16,34 @@
   --pill-border: #cbd5e1;
   --dock-bg: rgba(255, 255, 255, 0.85);
   --dock-border: rgba(203, 213, 225, 0.9);
+
+  --badge-home-bg: rgba(14, 165, 233, 0.15);
+  --badge-home-border: rgba(14, 165, 233, 0.32);
+  --badge-home-fg: #0284c7;
+
+  --badge-lights-bg: rgba(245, 158, 11, 0.15);
+  --badge-lights-border: rgba(245, 158, 11, 0.32);
+  --badge-lights-fg: #d97706;
+
+  --badge-music-bg: rgba(249, 115, 22, 0.15);
+  --badge-music-border: rgba(249, 115, 22, 0.32);
+  --badge-music-fg: #ea580c;
+
+  --badge-weather-bg: rgba(14, 165, 233, 0.15);
+  --badge-weather-border: rgba(14, 165, 233, 0.32);
+  --badge-weather-fg: #0284c7;
+
+  --badge-transport-bg: rgba(37, 99, 235, 0.14);
+  --badge-transport-border: rgba(37, 99, 235, 0.32);
+  --badge-transport-fg: #1d4ed8;
+
+  --badge-velib-bg: rgba(16, 185, 129, 0.15);
+  --badge-velib-border: rgba(16, 185, 129, 0.32);
+  --badge-velib-fg: #059669;
+
+  --badge-bring-bg: rgba(20, 184, 166, 0.15);
+  --badge-bring-border: rgba(20, 184, 166, 0.32);
+  --badge-bring-fg: #0d9488;
 }
 
 html[data-theme="dark"] {
@@ -424,4 +452,441 @@ html[data-theme="dark"] .weather-rain-pill[aria-pressed="true"] {
   border-color: #38bdf8;
   color: #f0f9ff;
   box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+
+/* =========================================================
+   THÈMES PERSONNALISABLES (MODE ÉDITION)
+   ========================================================= */
+
+/* 1. Vert / Orange / Bois */
+html[data-ui-theme="wood-forest"] {
+  --bg-page: #eef3ec;
+  --bg-gradient: radial-gradient(circle at 15% 15%, #faf7f0 0%, #dce6d8 100%);
+  --card-bg: rgba(252, 250, 245, 0.94);
+  --card-sub-bg: #f3efe4;
+  --card-border: rgba(132, 102, 68, 0.34);
+  --card-shadow: 0 14px 34px -10px rgba(45, 58, 42, 0.14);
+  --text-main: #1b261b;
+  --text-muted: #465443;
+  --text-subtle: #6a5844;
+  --pill-bg: #e7ede3;
+  --pill-border: rgba(132, 102, 68, 0.42);
+  --dock-bg: rgba(248, 244, 235, 0.9);
+  --dock-border: rgba(132, 102, 68, 0.38);
+}
+
+html[data-theme="dark"][data-ui-theme="wood-forest"] {
+  --bg-page: #111713;
+  --bg-gradient: radial-gradient(circle at 15% 15%, #231d16 0%, #0d1410 100%);
+  --card-bg: rgba(24, 29, 25, 0.92);
+  --card-sub-bg: rgba(34, 28, 22, 0.88);
+  --card-border: rgba(217, 119, 6, 0.34);
+  --card-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.72);
+  --text-main: #f3f6f1;
+  --text-muted: #c7d1c3;
+  --text-subtle: #d6a976;
+  --pill-bg: rgba(34, 42, 36, 0.92);
+  --pill-border: rgba(217, 119, 6, 0.45);
+  --dock-bg: rgba(20, 25, 21, 0.9);
+  --dock-border: rgba(217, 119, 6, 0.4);
+}
+
+/* 2. Ambre & Crépuscule */
+html[data-ui-theme="amber-dusk"] {
+  --bg-page: #faf1e6;
+  --bg-gradient: radial-gradient(circle at 15% 15%, #fff9f0 0%, #f3dcc4 100%);
+  --card-bg: rgba(255, 250, 243, 0.94);
+  --card-sub-bg: #fdf1e2;
+  --card-border: rgba(217, 119, 6, 0.35);
+  --card-shadow: 0 14px 34px -10px rgba(124, 45, 18, 0.14);
+  --text-main: #29170d;
+  --text-muted: #5c341d;
+  --text-subtle: #8a4b24;
+  --pill-bg: #fae6cf;
+  --pill-border: rgba(217, 119, 6, 0.45);
+  --dock-bg: rgba(255, 247, 236, 0.9);
+  --dock-border: rgba(217, 119, 6, 0.4);
+}
+
+html[data-theme="dark"][data-ui-theme="amber-dusk"] {
+  --bg-page: #180d12;
+  --bg-gradient: radial-gradient(circle at 15% 15%, #381822 0%, #11090e 100%);
+  --card-bg: rgba(36, 17, 27, 0.9);
+  --card-sub-bg: rgba(51, 22, 35, 0.85);
+  --card-border: rgba(251, 146, 60, 0.34);
+  --card-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.75);
+  --text-main: #fff5eb;
+  --text-muted: #f5d0b5;
+  --text-subtle: #fdba74;
+  --pill-bg: rgba(58, 25, 39, 0.92);
+  --pill-border: rgba(251, 146, 60, 0.45);
+  --dock-bg: rgba(32, 15, 24, 0.9);
+  --dock-border: rgba(251, 146, 60, 0.4);
+}
+
+/* 3. Néon / Cyber */
+html[data-ui-theme="cyber-neon"] {
+  --bg-page: #e8f4ff;
+  --bg-gradient: radial-gradient(circle at 15% 15%, #f5fbff 0%, #d5e8ff 100%);
+  --card-bg: rgba(248, 252, 255, 0.92);
+  --card-sub-bg: #eef7ff;
+  --card-border: rgba(6, 182, 212, 0.45);
+  --card-shadow: 0 14px 36px -10px rgba(8, 145, 178, 0.2);
+  --text-main: #091326;
+  --text-muted: #1e3a5f;
+  --text-subtle: #0284c7;
+  --pill-bg: #dff2ff;
+  --pill-border: rgba(6, 182, 212, 0.55);
+  --dock-bg: rgba(240, 249, 255, 0.9);
+  --dock-border: rgba(6, 182, 212, 0.5);
+}
+
+html[data-theme="dark"][data-ui-theme="cyber-neon"] {
+  --bg-page: #050814;
+  --bg-gradient: radial-gradient(circle at 15% 15%, #121b3d 0%, #04060e 100%);
+  --card-bg: rgba(11, 18, 38, 0.9);
+  --card-sub-bg: rgba(15, 25, 54, 0.86);
+  --card-border: rgba(34, 211, 238, 0.38);
+  --card-shadow: 0 0 24px -6px rgba(34, 211, 238, 0.24), 0 18px 40px -12px rgba(0, 0, 0, 0.8);
+  --text-main: #f0f9ff;
+  --text-muted: #bae6fd;
+  --text-subtle: #67e8f9;
+  --pill-bg: rgba(17, 29, 61, 0.92);
+  --pill-border: rgba(34, 211, 238, 0.52);
+  --dock-bg: rgba(10, 16, 34, 0.9);
+  --dock-border: rgba(34, 211, 238, 0.48);
+}
+
+html[data-ui-theme="cyber-neon"] .glass-card:hover {
+  border-color: rgba(34, 211, 238, 0.85);
+}
+
+/* Sélecteur de thème dans le bandeau Mode Édition */
+.edit-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-main);
+  transition: all 0.18s ease;
+}
+
+.edit-theme-chip.is-active {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.25);
+}
+
+html[data-theme="dark"] .edit-theme-chip.is-active {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
+}
+
+.theme-swatch-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.theme-swatch-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+}
+
+/* Vert / Orange / Bois */
+html[data-ui-theme="wood-forest"] {
+  --badge-home-bg: rgba(146, 64, 14, 0.14);
+  --badge-home-border: rgba(146, 64, 14, 0.36);
+  --badge-home-fg: #92400e;
+
+  --badge-lights-bg: rgba(234, 88, 12, 0.15);
+  --badge-lights-border: rgba(234, 88, 12, 0.36);
+  --badge-lights-fg: #c2410c;
+
+  --badge-music-bg: rgba(180, 83, 9, 0.15);
+  --badge-music-border: rgba(180, 83, 9, 0.36);
+  --badge-music-fg: #b45309;
+
+  --badge-weather-bg: rgba(13, 148, 136, 0.15);
+  --badge-weather-border: rgba(13, 148, 136, 0.35);
+  --badge-weather-fg: #0f766e;
+
+  --badge-transport-bg: #15803d;
+  --badge-transport-border: #166534;
+  --badge-transport-fg: #ffffff;
+
+  --badge-velib-bg: rgba(22, 163, 74, 0.16);
+  --badge-velib-border: rgba(22, 163, 74, 0.36);
+  --badge-velib-fg: #15803d;
+
+  --badge-bring-bg: rgba(217, 119, 6, 0.16);
+  --badge-bring-border: rgba(217, 119, 6, 0.36);
+  --badge-bring-fg: #b45309;
+}
+
+html[data-theme="dark"][data-ui-theme="wood-forest"] {
+  --badge-home-bg: rgba(217, 119, 6, 0.18);
+  --badge-home-border: rgba(251, 191, 36, 0.35);
+  --badge-home-fg: #fbbf24;
+
+  --badge-lights-bg: rgba(251, 146, 60, 0.18);
+  --badge-lights-border: rgba(251, 146, 60, 0.35);
+  --badge-lights-fg: #fdba74;
+
+  --badge-music-bg: rgba(245, 158, 11, 0.18);
+  --badge-music-border: rgba(245, 158, 11, 0.35);
+  --badge-music-fg: #fcd34d;
+
+  --badge-weather-bg: rgba(45, 212, 191, 0.16);
+  --badge-weather-border: rgba(45, 212, 191, 0.35);
+  --badge-weather-fg: #5eead4;
+
+  --badge-transport-bg: #16a34a;
+  --badge-transport-border: #22c55e;
+  --badge-transport-fg: #ffffff;
+
+  --badge-velib-bg: rgba(74, 222, 128, 0.16);
+  --badge-velib-border: rgba(74, 222, 128, 0.35);
+  --badge-velib-fg: #86efac;
+
+  --badge-bring-bg: rgba(251, 146, 60, 0.16);
+  --badge-bring-border: rgba(251, 146, 60, 0.35);
+  --badge-bring-fg: #fdba74;
+}
+
+/* Ambre & Crépuscule */
+html[data-ui-theme="amber-dusk"] {
+  --badge-home-bg: rgba(217, 119, 6, 0.16);
+  --badge-home-border: rgba(217, 119, 6, 0.36);
+  --badge-home-fg: #b45309;
+
+  --badge-lights-bg: rgba(245, 158, 11, 0.18);
+  --badge-lights-border: rgba(245, 158, 11, 0.38);
+  --badge-lights-fg: #d97706;
+
+  --badge-music-bg: rgba(225, 29, 72, 0.14);
+  --badge-music-border: rgba(225, 29, 72, 0.34);
+  --badge-music-fg: #be123c;
+
+  --badge-weather-bg: rgba(234, 88, 12, 0.15);
+  --badge-weather-border: rgba(234, 88, 12, 0.35);
+  --badge-weather-fg: #c2410c;
+
+  --badge-transport-bg: #9d174d;
+  --badge-transport-border: #831843;
+  --badge-transport-fg: #ffffff;
+
+  --badge-velib-bg: rgba(194, 65, 12, 0.15);
+  --badge-velib-border: rgba(194, 65, 12, 0.35);
+  --badge-velib-fg: #9a3412;
+
+  --badge-bring-bg: rgba(147, 51, 234, 0.14);
+  --badge-bring-border: rgba(147, 51, 234, 0.34);
+  --badge-bring-fg: #7e22ce;
+}
+
+html[data-theme="dark"][data-ui-theme="amber-dusk"] {
+  --badge-home-bg: rgba(251, 146, 60, 0.18);
+  --badge-home-border: rgba(251, 146, 60, 0.38);
+  --badge-home-fg: #fdba74;
+
+  --badge-lights-bg: rgba(250, 204, 21, 0.16);
+  --badge-lights-border: rgba(250, 204, 21, 0.35);
+  --badge-lights-fg: #fde047;
+
+  --badge-music-bg: rgba(251, 113, 133, 0.18);
+  --badge-music-border: rgba(251, 113, 133, 0.36);
+  --badge-music-fg: #fda4af;
+
+  --badge-weather-bg: rgba(251, 146, 60, 0.18);
+  --badge-weather-border: rgba(251, 146, 60, 0.36);
+  --badge-weather-fg: #fdba74;
+
+  --badge-transport-bg: #be185d;
+  --badge-transport-border: #f472b6;
+  --badge-transport-fg: #ffffff;
+
+  --badge-velib-bg: rgba(249, 115, 22, 0.18);
+  --badge-velib-border: rgba(249, 115, 22, 0.36);
+  --badge-velib-fg: #fb923c;
+
+  --badge-bring-bg: rgba(192, 132, 252, 0.18);
+  --badge-bring-border: rgba(192, 132, 252, 0.36);
+  --badge-bring-fg: #d8b4fe;
+}
+
+/* Néon / Cyber */
+html[data-ui-theme="cyber-neon"] {
+  --badge-home-bg: rgba(6, 182, 212, 0.16);
+  --badge-home-border: rgba(6, 182, 212, 0.42);
+  --badge-home-fg: #0891b2;
+
+  --badge-lights-bg: rgba(234, 179, 8, 0.16);
+  --badge-lights-border: rgba(234, 179, 8, 0.42);
+  --badge-lights-fg: #ca8a04;
+
+  --badge-music-bg: rgba(168, 85, 247, 0.16);
+  --badge-music-border: rgba(168, 85, 247, 0.42);
+  --badge-music-fg: #9333ea;
+
+  --badge-weather-bg: rgba(14, 165, 233, 0.16);
+  --badge-weather-border: rgba(14, 165, 233, 0.42);
+  --badge-weather-fg: #0284c7;
+
+  --badge-transport-bg: #0284c7;
+  --badge-transport-border: #06b6d4;
+  --badge-transport-fg: #ffffff;
+
+  --badge-velib-bg: rgba(16, 185, 129, 0.16);
+  --badge-velib-border: rgba(16, 185, 129, 0.42);
+  --badge-velib-fg: #059669;
+
+  --badge-bring-bg: rgba(236, 72, 153, 0.16);
+  --badge-bring-border: rgba(236, 72, 153, 0.42);
+  --badge-bring-fg: #db2777;
+}
+
+html[data-theme="dark"][data-ui-theme="cyber-neon"] {
+  --badge-home-bg: rgba(34, 211, 238, 0.16);
+  --badge-home-border: rgba(34, 211, 238, 0.45);
+  --badge-home-fg: #22d3ee;
+
+  --badge-lights-bg: rgba(250, 204, 21, 0.16);
+  --badge-lights-border: rgba(250, 204, 21, 0.45);
+  --badge-lights-fg: #facc15;
+
+  --badge-music-bg: rgba(192, 132, 252, 0.18);
+  --badge-music-border: rgba(192, 132, 252, 0.45);
+  --badge-music-fg: #c084fc;
+
+  --badge-weather-bg: rgba(56, 189, 248, 0.16);
+  --badge-weather-border: rgba(56, 189, 248, 0.45);
+  --badge-weather-fg: #38bdf8;
+
+  --badge-transport-bg: #0891b2;
+  --badge-transport-border: #22d3ee;
+  --badge-transport-fg: #ecfeff;
+
+  --badge-velib-bg: rgba(52, 211, 153, 0.16);
+  --badge-velib-border: rgba(52, 211, 153, 0.45);
+  --badge-velib-fg: #34d399;
+
+  --badge-bring-bg: rgba(244, 114, 182, 0.18);
+  --badge-bring-border: rgba(244, 114, 182, 0.45);
+  --badge-bring-fg: #f472b6;
+}
+
+/* Classes appliquées aux badges */
+.badge-home {
+  background: var(--badge-home-bg);
+  border: 1px solid var(--badge-home-border);
+  color: var(--badge-home-fg);
+}
+.badge-lights {
+  background: var(--badge-lights-bg);
+  border: 1px solid var(--badge-lights-border);
+  color: var(--badge-lights-fg);
+}
+.badge-music {
+  background: var(--badge-music-bg);
+  border: 1px solid var(--badge-music-border);
+  color: var(--badge-music-fg);
+}
+.badge-weather {
+  background: var(--badge-weather-bg);
+  border: 1px solid var(--badge-weather-border);
+  color: var(--badge-weather-fg);
+}
+.badge-transport {
+  background: var(--badge-transport-bg);
+  border: 1px solid var(--badge-transport-border);
+  color: var(--badge-transport-fg);
+}
+.badge-velib {
+  background: var(--badge-velib-bg);
+  border: 1px solid var(--badge-velib-border);
+  color: var(--badge-velib-fg);
+}
+.badge-bring {
+  background: var(--badge-bring-bg);
+  border: 1px solid var(--badge-bring-border);
+  color: var(--badge-bring-fg);
+}
+
+.badge-home,
+.badge-lights,
+.badge-music,
+.badge-weather,
+.badge-transport,
+.badge-velib,
+.badge-bring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] {
+  --badge-transport-bg: rgba(59, 130, 246, 0.16);
+  --badge-transport-border: rgba(96, 165, 250, 0.34);
+  --badge-transport-fg: #93c5fd;
+}
+
+html[data-ui-theme="wood-forest"] {
+  --badge-transport-bg: rgba(21, 128, 61, 0.13);
+  --badge-transport-border: rgba(21, 128, 61, 0.32);
+  --badge-transport-fg: #15803d;
+}
+
+html[data-theme="dark"][data-ui-theme="wood-forest"] {
+  --badge-transport-bg: rgba(74, 222, 128, 0.14);
+  --badge-transport-border: rgba(74, 222, 128, 0.32);
+  --badge-transport-fg: #86efac;
+}
+
+html[data-ui-theme="amber-dusk"] {
+  --badge-transport-bg: rgba(157, 23, 77, 0.12);
+  --badge-transport-border: rgba(157, 23, 77, 0.30);
+  --badge-transport-fg: #9d174d;
+}
+
+html[data-theme="dark"][data-ui-theme="amber-dusk"] {
+  --badge-transport-bg: rgba(244, 114, 182, 0.14);
+  --badge-transport-border: rgba(244, 114, 182, 0.32);
+  --badge-transport-fg: #f9a8d4;
+}
+
+html[data-ui-theme="cyber-neon"] {
+  --badge-transport-bg: rgba(2, 132, 199, 0.13);
+  --badge-transport-border: rgba(6, 182, 212, 0.34);
+  --badge-transport-fg: #0369a1;
+}
+
+html[data-theme="dark"][data-ui-theme="cyber-neon"] {
+  --badge-transport-bg: rgba(34, 211, 238, 0.14);
+  --badge-transport-border: rgba(34, 211, 238, 0.35);
+  --badge-transport-fg: #67e8f9;
+}
+
+.badge-transport {
+  background: var(--badge-transport-bg);
+  border: 1px solid var(--badge-transport-border);
+  color: var(--badge-transport-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.badge-transport.is-line-number {
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1;
 }
