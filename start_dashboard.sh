@@ -13,6 +13,7 @@ API_SCRIPTS=(
     "$PROJECT_DIR/python/velib_api.py"
     "$PROJECT_DIR/python/bring!_api.py"
     "$PROJECT_DIR/python/calendar_api.py"
+    "$PROJECT_DIR/python/todo_api.py"
 )
 
 PIDS=()
