@@ -1326,3 +1326,164 @@ html[data-theme="dark"] .scene-btn-off {
   box-shadow: 0 2px 10px rgba(244, 63, 94, 0.14);
 }
 html[data-theme="dark"] .scene-btn-off i { color: #fb7185; }
+
+/* Nouvelles scènes : Lecture, Cocooning, Soirée */
+html[data-theme="light"] .scene-btn-focus {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(186, 230, 253, 0.35));
+  border-color: rgba(2, 132, 199, 0.5);
+  color: #075985;
+}
+html[data-theme="light"] .scene-btn-focus i { color: #0284c7; }
+
+html[data-theme="light"] .scene-btn-cocoon {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(254, 243, 199, 0.35));
+  border-color: rgba(217, 119, 6, 0.5);
+  color: #92400e;
+}
+html[data-theme="light"] .scene-btn-cocoon i { color: #d97706; }
+
+html[data-theme="light"] .scene-btn-party {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(168, 85, 247, 0.18));
+  border-color: rgba(219, 39, 119, 0.5);
+  color: #9d174d;
+}
+html[data-theme="light"] .scene-btn-party i { color: #db2777; }
+
+html[data-theme="dark"] .scene-btn-focus {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(56, 189, 248, 0.1));
+  border-color: rgba(56, 189, 248, 0.58);
+  color: #bae6fd;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.14);
+}
+html[data-theme="dark"] .scene-btn-focus i { color: #38bdf8; }
+
+html[data-theme="dark"] .scene-btn-cocoon {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(251, 191, 36, 0.1));
+  border-color: rgba(251, 191, 36, 0.58);
+  color: #fde68a;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.14);
+}
+html[data-theme="dark"] .scene-btn-cocoon i { color: #fbbf24; }
+
+html[data-theme="dark"] .scene-btn-party {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.24), rgba(168, 85, 247, 0.22));
+  border-color: rgba(244, 114, 182, 0.6);
+  color: #fbcfe8;
+  box-shadow: 0 2px 10px rgba(236, 72, 153, 0.16);
+}
+html[data-theme="dark"] .scene-btn-party i { color: #f472b6; }
+
+/* Scène Forêt & Bois (bois, orange, vert foncé) */
+html[data-theme="light"] .scene-btn-forest {
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.16), rgba(249, 115, 22, 0.16));
+  border-color: rgba(21, 128, 61, 0.48);
+  color: #14532d;
+}
+html[data-theme="light"] .scene-btn-forest i { color: #15803d; }
+
+html[data-theme="dark"] .scene-btn-forest {
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.24), rgba(249, 115, 22, 0.2));
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #bbf7d0;
+  box-shadow: 0 2px 10px rgba(22, 163, 74, 0.14);
+}
+html[data-theme="dark"] .scene-btn-forest i { color: #4ade80; }
+
+/* Badges distincts et harmonisés selon les thèmes du dashboard */
+#scenes-header-badge {
+  background: var(--badge-lights-bg);
+  border: 1px solid var(--badge-lights-border);
+  color: var(--badge-lights-fg);
+}
+
+#sleep-timer-badge {
+  background: var(--badge-weather-bg);
+  border: 1px solid var(--badge-weather-border);
+  color: var(--badge-weather-fg);
+}
+
+/* Thème Néon / Cyber : Cyan pour Ambiances, Violet néon pour Extinction auto */
+html[data-ui-theme="cyber-neon"] #scenes-header-badge {
+  background: rgba(6, 182, 212, 0.16);
+  border-color: rgba(6, 182, 212, 0.45);
+  color: #0891b2;
+}
+
+html[data-theme="dark"][data-ui-theme="cyber-neon"] #scenes-header-badge {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: rgba(34, 211, 238, 0.48);
+  color: #22d3ee;
+}
+
+html[data-ui-theme="cyber-neon"] #sleep-timer-badge {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: rgba(168, 85, 247, 0.45);
+  color: #9333ea;
+}
+
+html[data-theme="dark"][data-ui-theme="cyber-neon"] #sleep-timer-badge {
+  background: rgba(192, 132, 252, 0.18);
+  border-color: rgba(192, 132, 252, 0.48);
+  color: #c084fc;
+}
+
+/* Barre de progression : suit la couleur d'accent du thème actif */
+#sleep-timer-progress {
+  background: var(--badge-weather-fg);
+}
+
+html[data-ui-theme="wood-forest"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #15803d 0%, #ea580c 100%);
+}
+html[data-theme="dark"][data-ui-theme="wood-forest"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #4ade80 0%, #fb923c 100%);
+}
+
+html[data-ui-theme="amber-dusk"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #d97706 0%, #e11d48 100%);
+}
+html[data-theme="dark"][data-ui-theme="amber-dusk"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #fbbf24 0%, #fb7185 100%);
+}
+
+html[data-ui-theme="cyber-neon"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #06b6d4 0%, #a855f7 100%);
+}
+html[data-theme="dark"][data-ui-theme="cyber-neon"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #22d3ee 0%, #c084fc 100%);
+}
+
+/* Barre de progression : suit la couleur d'accent du thème actif */
+#sleep-timer-progress {
+  background: var(--badge-lights-fg);
+}
+
+html[data-ui-theme="wood-forest"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #15803d 0%, #ea580c 100%);
+}
+html[data-theme="dark"][data-ui-theme="wood-forest"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #4ade80 0%, #fb923c 100%);
+}
+
+html[data-ui-theme="amber-dusk"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #d97706 0%, #e11d48 100%);
+}
+html[data-theme="dark"][data-ui-theme="amber-dusk"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #fbbf24 0%, #fb7185 100%);
+}
+
+html[data-ui-theme="cyber-neon"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
+}
+html[data-theme="dark"][data-ui-theme="cyber-neon"] #sleep-timer-progress {
+  background: linear-gradient(90deg, #22d3ee 0%, #38bdf8 100%);
+}
+
+/* Boutons de durée grisés quand toutes les lumières sont éteintes */
+.sleep-timer-preset-btn:disabled {
+  opacity: 0.42;
+  filter: grayscale(100%);
+  cursor: not-allowed !important;
+  pointer-events: none;
+  box-shadow: none;
+}

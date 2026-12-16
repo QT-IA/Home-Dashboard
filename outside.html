@@ -35,6 +35,7 @@
             </div>
 
             <div class="flex items-center gap-2.5">
+                <span id="clock-time" class="text-xl font-extrabold mr-2">10:35</span>
                 <button id="btn-edit-mode" type="button" onclick="toggleDashboardEditMode()"
                     aria-pressed="false"
                     class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all duration-200">
@@ -254,6 +255,10 @@
             </section>
 
         </main>
+
+        <!-- Espace de sécurité pour le dock flottant en bas -->
+        <div class="h-20 sm:h-18 shrink-0 pointer-events-none" aria-hidden="true"></div>
+
     </div>
 
     <nav id="macos-dock-container" class="macos-dock-wrapper" aria-label="Navigation principale"></nav>

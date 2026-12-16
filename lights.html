@@ -100,47 +100,144 @@
             </div>
         </div>
 
-        <!-- BARRE DE SCÈNES & MINUTEUR D'EXTINCTION -->
-        <section class="glass-card toolbar-card p-4 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold text-subtle mr-1">Ambiances :</span>
-                <button onclick="applyScene('day')"
-                    class="scene-btn scene-btn-day px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                    <i data-lucide="sun" class="w-4 h-4"></i> Plein Jour
-                </button>
-                <button onclick="applyScene('varmblixt')"
-                    class="scene-btn scene-btn-varmblixt px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                    <i data-lucide="flame" class="w-4 h-4"></i> Mode Chaud
-                </button>
-                <button onclick="applyScene('cinema')"
-                    class="scene-btn scene-btn-cinema px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                    <i data-lucide="clapperboard" class="w-4 h-4"></i> Mode Cinéma
-                </button>
-                <button onclick="applyScene('off')"
-                    class="scene-btn scene-btn-off px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                    <i data-lucide="power-off" class="w-4 h-4"></i> Tout éteindre
-                </button>
-            </div>
+        <!-- AMBIANCES & MINUTEUR SÉPARÉS -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
 
-            <!-- Minuteur sommeil -->
-            <div class="flex items-center gap-2">
-                <i data-lucide="timer" class="w-4 h-4 text-sky-500"></i>
-                <span class="text-xs font-semibold text-subtle">Extinction auto :</span>
-                <button onclick="setSleepTimer(15)"
-                    class="theme-pill px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer hover:border-sky-400">15
-                    min</button>
-                <button onclick="setSleepTimer(30)"
-                    class="theme-pill px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer hover:border-sky-400">30
-                    min</button>
-                <button onclick="setSleepTimer(0)"
-                    class="theme-pill px-2.5 py-1 rounded-lg text-xs font-bold text-rose-500 cursor-pointer">Annuler</button>
-                <span id="sleep-timer-status" class="text-xs font-bold text-sky-500 ml-1">Inactif</span>
-            </div>
-        </section>
+            <!-- BLOC 1 : AMBIANCES LUMINEUSES -->
+            <section id="scenes-card" class="xl:col-span-8 glass-card toolbar-card p-5 flex flex-col justify-between gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div id="scenes-header-badge"
+                            class="w-10 h-10 rounded-xl badge-lights flex items-center justify-center shrink-0 transition-colors">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-extrabold">Ambiances Lumineuses</h2>
+                            <p class="text-[11px] text-subtle">Appliquez une scène instantanée aux lumières</p>
+                        </div>
+                    </div>
+                    <span id="scenes-count-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full theme-pill text-subtle">
+                        —
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                    <button type="button" onclick="applyScene('day')"
+                        class="scene-btn scene-btn-day px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="sun" class="w-4 h-4 shrink-0"></i>
+                        <span>Plein Jour</span>
+                    </button>
+
+                    <button type="button" onclick="applyScene('varmblixt')"
+                        class="scene-btn scene-btn-varmblixt px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="flame" class="w-4 h-4 shrink-0"></i>
+                        <span>Chaud</span>
+                    </button>
+
+                    <button type="button" onclick="applyScene('cinema')"
+                        class="scene-btn scene-btn-cinema px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="clapperboard" class="w-4 h-4 shrink-0"></i>
+                        <span>Cinéma</span>
+                    </button>
+
+                    <button type="button" onclick="applyScene('focus')"
+                        class="scene-btn scene-btn-focus px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+                        <span>Lecture</span>
+                    </button>
+
+                    <button type="button" onclick="applyScene('cocoon')"
+                        class="scene-btn scene-btn-cocoon px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="moon-star" class="w-4 h-4 shrink-0"></i>
+                        <span>Cocooning</span>
+                    </button>
+
+                    <button type="button" onclick="applyScene('party')"
+                        class="scene-btn scene-btn-party px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="party-popper" class="w-4 h-4 shrink-0"></i>
+                        <span>Soirée</span>
+                    </button>
+
+                    <button type="button" onclick="applyScene('forest')"
+                        class="scene-btn scene-btn-forest px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="trees" class="w-4 h-4 shrink-0"></i>
+                        <span>Forêt & Bois</span>
+                    </button>
+
+                    <button type="button" onclick="applyScene('off')"
+                        class="scene-btn scene-btn-off col-span-2 sm:col-span-1 px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="power-off" class="w-4 h-4 shrink-0"></i>
+                        <span>Tout éteindre</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- BLOC 2 : EXTINCTION AUTO & COMPTE À REBOURS -->
+            <section id="sleep-timer-card" class="xl:col-span-4 glass-card toolbar-card p-5 flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div id="sleep-timer-badge"
+                            class="w-10 h-10 rounded-xl badge-lights flex items-center justify-center shrink-0 transition-colors">
+                            <i data-lucide="timer" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-extrabold">Extinction Automatique</h2>
+                            <p id="sleep-timer-status" class="text-[11px] font-semibold text-subtle">Inactif</p>
+                        </div>
+                    </div>
+
+                    <div class="text-right">
+                        <div id="sleep-timer-countdown" class="font-mono text-xl sm:text-2xl font-black tracking-tight tabular-nums">
+                            --:--
+                        </div>
+                        <div class="text-[10px] uppercase tracking-wider text-subtle font-bold">Compte à rebours</div>
+                    </div>
+                </div>
+
+                <!-- Barre de progression du minuteur -->
+                <div class="w-full h-2 rounded-full bg-slate-300/45 dark:bg-slate-700/70 overflow-hidden">
+                    <div id="sleep-timer-progress"
+                        class="h-full rounded-full transition-all duration-500"
+                        style="width: 0%;"></div>
+                </div>
+
+                <!-- Boutons de durée (1 min, 5 min, 15 min, 30 min, 60 min + Annuler) -->
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                    <button type="button" data-timer-mins="1" onclick="setSleepTimer(1)" disabled
+                        class="sleep-timer-preset-btn theme-pill py-2 px-2 rounded-xl text-xs font-bold cursor-pointer hover:border-slate-400 transition">
+                        1 min
+                    </button>
+                    <button type="button" data-timer-mins="5" onclick="setSleepTimer(5)" disabled
+                        class="sleep-timer-preset-btn theme-pill py-2 px-2 rounded-xl text-xs font-bold cursor-pointer hover:border-slate-400 transition">
+                        5 min
+                    </button>
+                    <button type="button" data-timer-mins="15" onclick="setSleepTimer(15)" disabled
+                        class="sleep-timer-preset-btn theme-pill py-2 px-2 rounded-xl text-xs font-bold cursor-pointer hover:border-slate-400 transition">
+                        15 min
+                    </button>
+                    <button type="button" data-timer-mins="30" onclick="setSleepTimer(30)" disabled
+                        class="sleep-timer-preset-btn theme-pill py-2 px-2 rounded-xl text-xs font-bold cursor-pointer hover:border-slate-400 transition">
+                        30 min
+                    </button>
+                    <button type="button" data-timer-mins="60" onclick="setSleepTimer(60)" disabled
+                        class="sleep-timer-preset-btn theme-pill py-2 px-2 rounded-xl text-xs font-bold cursor-pointer hover:border-slate-400 transition">
+                        60 min
+                    </button>
+                    <button type="button" onclick="setSleepTimer(0)"
+                        class="py-2 px-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 cursor-pointer transition">
+                        Annuler
+                    </button>
+                </div>
+            </section>
+
+        </div>
 
         <!-- CONTRÔLE DÉTAILLÉ DES 2 LUMINAIRES (GÉNÉRÉ PAR lights.js) -->
         <main id="lights-detailed-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></main>
 
+        <!-- Espace de sécurité pour le dock flottant en bas -->
+        <div class="h-20 sm:h-16 shrink-0 pointer-events-none" aria-hidden="true"></div>
+        
     </div>
 
     <nav id="macos-dock-container" class="macos-dock-wrapper" aria-label="Navigation principale"></nav>

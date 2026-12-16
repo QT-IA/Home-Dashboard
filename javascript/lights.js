@@ -380,7 +380,7 @@ function renderLightsDetailed() {
           </div>
           <div>
             <h2 class="text-xl font-extrabold">${v.name}</h2>
-            <p class="text-xs text-subtle">${v.subtitle}</p>
+            <p class="text-xs font-semibold transition-colors" style="color:${v.on ? vt.statusColor : '#94a3b8'}">${v.subtitle}</p>
           </div>
         </div>
         <button onclick="toggleVarmblixt()" class="w-14 h-8 rounded-full p-1 transition cursor-pointer ${v.on ? 'bg-emerald-500' : 'bg-slate-400/50'}">
@@ -424,7 +424,7 @@ function renderLightsDetailed() {
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3.5">
           <div class="w-14 h-14 rounded-2xl border flex items-center justify-center transition"
-               style="background:${kg.badgeBg}; border-color:${groupOn ? kg.statusColor : 'rgba(245, 158, 11, 0.3)'}; color:${kg.badgeColor};">
+               style="background:${kg.badgeBg}; border-color:${groupOn ? kg.statusColor : 'rgba(148, 163, 184, 0.35)'}; color:${kg.badgeColor};">
             <i data-lucide="lamp-ceiling" class="w-7 h-7"></i>
           </div>
           <div>
@@ -484,10 +484,13 @@ function renderLightsDetailed() {
     renderIcons();
 }
 
-function refreshLightsUI() {
-    saveLightsStateToLocal();
-    renderLightsOverview();
-    renderLightsDetailed();
+function areAllLightsOff() {
+    const vOn = Boolean(dashboardState?.lights?.varmblixt?.on);
+    const bulbs = Array.isArray(dashboardState?.lights?.kajplatsGroup?.bulbs)
+        ? dashboardState.lights.kajplatsGroup.bulbs
+        : [];
+    const anyBulbOn = bulbs.some((b) => Boolean(b.on));
+    return !vOn && !anyBulbOn;
 }
 
 function toggleVarmblixt() {
@@ -571,11 +574,49 @@ function applyScene(scene) {
         v.on = true;
         v.brightness = 35;
         v.color = '#a855f7';
-        const cinemaKajplatsColors = ['#bae6fd', '#c084fc', '#bae6fd'];
+        const cinemaKajplatsColors = ['#38bdf8', '#c084fc', '#38bdf8'];
         bulbs.forEach((b, idx) => {
             b.on = true;
             b.brightness = 25;
             b.color = cinemaKajplatsColors[idx % cinemaKajplatsColors.length];
+        });
+    } else if (scene === 'focus') {
+        v.on = true;
+        v.brightness = 90;
+        v.color = '#e0f2fe';
+        bulbs.forEach((b) => {
+            b.on = true;
+            b.brightness = 85;
+            b.color = '#bae6fd';
+        });
+    } else if (scene === 'cocoon') {
+        v.on = true;
+        v.brightness = 45;
+        v.color = '#fff3d6';
+        bulbs.forEach((b, idx) => {
+            b.on = idx < 2;
+            b.brightness = 40;
+            b.color = '#fef3c7';
+        });
+    } else if (scene === 'party') {
+        v.on = true;
+        v.brightness = 80;
+        v.color = '#fb7185';
+        const partyColors = ['#facc15', '#c084fc', '#38bdf8'];
+        bulbs.forEach((b, idx) => {
+            b.on = true;
+            b.brightness = 75;
+            b.color = partyColors[idx % partyColors.length];
+        });
+    } else if (scene === 'forest') {
+        v.on = true;
+        v.brightness = 70;
+        v.color = '#ff6b00';
+        const forestColors = ['#15803d', '#f97316', '#166534'];
+        bulbs.forEach((b, idx) => {
+            b.on = true;
+            b.brightness = idx === 1 ? 65 : 55;
+            b.color = forestColors[idx % forestColors.length];
         });
     } else if (scene === 'off') {
         v.on = false;
@@ -583,15 +624,167 @@ function applyScene(scene) {
             b.on = false;
         });
     }
+
     refreshLightsUI();
 }
 
-function setSleepTimer(minutes) {
-    dashboardState.sleepTimerMinutes = minutes;
-    const label = document.getElementById('sleep-timer-status');
-    if (label) {
-        label.textContent = minutes > 0 ? `Dans ${minutes} min` : 'Inactif';
+let _sleepTimerTimeoutId = null;
+let _sleepTimerIntervalId = null;
+let _sleepTimerEndsAt = null;
+let _sleepTimerTotalMs = 0;
+
+function _clearSleepTimers() {
+    if (_sleepTimerTimeoutId) {
+        clearTimeout(_sleepTimerTimeoutId);
+        _sleepTimerTimeoutId = null;
     }
+    if (_sleepTimerIntervalId) {
+        clearInterval(_sleepTimerIntervalId);
+        _sleepTimerIntervalId = null;
+    }
+    _sleepTimerEndsAt = null;
+    _sleepTimerTotalMs = 0;
+}
+
+function _formatRemainingTime(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const hours = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+
+    if (hours > 0) {
+        return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function updateScenesCountPill() {
+    const pill = document.getElementById('scenes-count-pill');
+    const scenesCard = document.getElementById('scenes-card');
+    if (!pill || !scenesCard) return;
+
+    const sceneButtons = Array.from(scenesCard.querySelectorAll('.scene-btn'))
+        .filter(btn => !btn.classList.contains('scene-btn-off'));
+    const count = sceneButtons.length;
+    pill.textContent = `${count} scène${count > 1 ? 's' : ''}`;
+}
+
+function _getThemeAccentHex() {
+    const badge = document.getElementById('sleep-timer-badge') || document.querySelector('.badge-lights');
+    if (badge) {
+        const computedColor = getComputedStyle(badge).color;
+        if (computedColor && computedColor !== 'rgba(0, 0, 0, 0)') {
+            return computedColor;
+        }
+    }
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return isDark ? '#fbbf24' : '#d97706';
+}
+
+function _updateSleepTimerUI(options = {}) {
+    const { resetToZero = false } = options;
+    const cardEl = document.getElementById('sleep-timer-card');
+    const label = document.getElementById('sleep-timer-status');
+    const countdownEl = document.getElementById('sleep-timer-countdown');
+    const progressEl = document.getElementById('sleep-timer-progress');
+    const accentColor = _getThemeAccentHex();
+
+    if (!_sleepTimerEndsAt || _sleepTimerTotalMs <= 0) {
+        if (cardEl) cardEl.classList.remove('is-timer-active');
+        if (label) {
+            label.textContent = 'Inactif';
+            label.style.color = '';
+        }
+        if (countdownEl) {
+            countdownEl.textContent = resetToZero ? '00:00' : '--:--';
+            countdownEl.style.color = '';
+        }
+        if (progressEl) progressEl.style.width = '0%';
+        return;
+    }
+
+    const remainingMs = Math.max(0, _sleepTimerEndsAt - Date.now());
+    const remainingMin = Math.max(1, Math.ceil(remainingMs / 60000));
+    const pct = Math.max(0, Math.min(100, (remainingMs / _sleepTimerTotalMs) * 100));
+
+    if (cardEl) cardEl.classList.add('is-timer-active');
+    if (label) {
+        label.textContent = remainingMs > 0 ? `Extinction dans ${remainingMin} min` : 'Inactif';
+        label.style.color = accentColor;
+    }
+    if (countdownEl) {
+        countdownEl.textContent = _formatRemainingTime(remainingMs);
+        countdownEl.style.color = accentColor;
+    }
+    if (progressEl) {
+        progressEl.style.width = `${pct}%`;
+    }
+}
+
+function updateSleepTimerControlsState() {
+    const allOff = areAllLightsOff();
+    const presetButtons = document.querySelectorAll('.sleep-timer-preset-btn');
+    presetButtons.forEach((btn) => {
+        btn.disabled = allOff;
+        btn.setAttribute('aria-disabled', allOff ? 'true' : 'false');
+    });
+
+    const label = document.getElementById('sleep-timer-status');
+    if (label && !_sleepTimerEndsAt) {
+        label.textContent = allOff ? 'Lumières éteintes' : 'Inactif';
+    }
+}
+
+function refreshLightsUI() {
+    saveLightsStateToLocal();
+    renderLightsOverview();
+    renderLightsDetailed();
+    updateScenesCountPill();
+
+    if (_sleepTimerEndsAt && areAllLightsOff()) {
+        _clearSleepTimers();
+        dashboardState.sleepTimerMinutes = 0;
+        _updateSleepTimerUI({ resetToZero: true });
+    } else {
+        _updateSleepTimerUI();
+    }
+
+    updateSleepTimerControlsState();
+}
+
+function setSleepTimer(minutes) {
+    const mins = Number(minutes) || 0;
+    if (mins > 0 && areAllLightsOff()) {
+        updateSleepTimerControlsState();
+        return;
+    }
+
+    dashboardState.sleepTimerMinutes = mins;
+    _clearSleepTimers();
+
+    if (mins <= 0) {
+        _updateSleepTimerUI();
+        updateSleepTimerControlsState();
+        return;
+    }
+
+    const delayMs = mins * 60 * 1000;
+    _sleepTimerTotalMs = delayMs;
+    _sleepTimerEndsAt = Date.now() + delayMs;
+    _updateSleepTimerUI();
+    updateSleepTimerControlsState();
+
+    _sleepTimerIntervalId = setInterval(() => {
+        _updateSleepTimerUI();
+    }, 1000);
+
+    _sleepTimerTimeoutId = setTimeout(() => {
+        _clearSleepTimers();
+        dashboardState.sleepTimerMinutes = 0;
+        applyScene('off');
+        _updateSleepTimerUI({ resetToZero: true });
+        updateSleepTimerControlsState();
+    }, delayMs);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
