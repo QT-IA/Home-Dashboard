@@ -126,6 +126,66 @@ function initDashboard() {
     renderIcons();
 }
 
+(function syncDetailsHoverWithWidgetBadge() {
+    function _resolveBadgeAccentColor(badgeEl) {
+        if (!badgeEl) return '';
+        const cs = getComputedStyle(badgeEl);
+
+        const borderCol = cs.borderTopColor;
+        if (
+            borderCol &&
+            borderCol !== 'rgba(0, 0, 0, 0)' &&
+            borderCol !== 'transparent'
+        ) {
+            return borderCol;
+        }
+
+        if (
+            cs.color &&
+            cs.color !== 'rgba(0, 0, 0, 0)' &&
+            cs.color !== 'transparent'
+        ) {
+            return cs.color;
+        }
+
+        return cs.backgroundColor || '';
+    }
+
+    function applyDetailsHoverColors() {
+        const sections = document.querySelectorAll('section[data-widget-id]');
+        sections.forEach((section) => {
+            const widgetId = section.getAttribute('data-widget-id');
+            const linkEl = section.querySelector('[data-details-link]');
+            if (!widgetId || !linkEl) return;
+
+            const badgeEl =
+                section.querySelector(`.badge-${widgetId}`) ||
+                section.querySelector('[class*="badge-"]');
+
+            const accent = _resolveBadgeAccentColor(badgeEl);
+            if (accent) {
+                linkEl.style.setProperty('--details-hover-border', accent);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyDetailsHoverColors);
+    } else {
+        applyDetailsHoverColors();
+    }
+
+    if (typeof MutationObserver !== 'undefined') {
+        const attrObserver = new MutationObserver(applyDetailsHoverColors);
+        attrObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme', 'data-ui-theme']
+        });
+    }
+
+    window.applyDetailsHoverColors = applyDetailsHoverColors;
+})();
+
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initDashboard);
 } else {

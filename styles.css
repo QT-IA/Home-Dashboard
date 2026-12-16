@@ -1699,3 +1699,11 @@ html[data-theme="dark"][data-ui-theme="cyber-neon"] {
   justify-content: center;
   flex-shrink: 0;
 }
+
+[data-details-link] {
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+[data-details-link]:hover {
+  border-color: var(--details-hover-border, currentColor);
+}

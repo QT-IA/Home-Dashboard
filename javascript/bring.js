@@ -15,6 +15,8 @@ let _bringState = {
     editSpec: ''
 };
 
+let _bringLastLayoutMode = null;
+
 function _getBringItemKey(item) {
     return String(item?.itemId || item?.uuid || item?.id || item?.name || '');
 }
@@ -98,9 +100,14 @@ async function addBringItemFromForm(event) {
     if (event) event.preventDefault();
     const inputEl = document.getElementById('bring-new-item-input');
     const specEl = document.getElementById('bring-new-spec-input');
+    const btnEl = document.getElementById('bring-add-btn');
     const name = inputEl ? inputEl.value.trim() : '';
     const spec = specEl ? specEl.value.trim() : '';
     if (!name) return;
+
+    if (inputEl) inputEl.disabled = true;
+    if (specEl) specEl.disabled = true;
+    if (btnEl) btnEl.disabled = true;
 
     _bringState.loading = true;
     _bringState.loadingAction = 'add';
@@ -123,9 +130,13 @@ async function addBringItemFromForm(event) {
     } catch (_) {
         _bringState.error = "Impossible d'ajouter l'article.";
     } finally {
+        if (inputEl) inputEl.disabled = false;
+        if (specEl) specEl.disabled = false;
+        if (btnEl) btnEl.disabled = false;
         _bringState.loading = false;
         _bringState.loadingAction = '';
         renderBringWidget();
+        if (inputEl) inputEl.focus();
     }
 }
 
@@ -231,7 +242,6 @@ async function saveBringItemEdit(event, itemKey) {
             }
         }
     } catch (_) {
-        // Si le backend n'a pas encore de route /update, garde la modification locale en cache
         _bringState.items = previousItems.map((it, i) => (i === idx ? updatedItem : it));
         _saveBringCache();
     } finally {
@@ -249,13 +259,36 @@ function onBringListChange(newUuid) {
     fetchBringList(true);
 }
 
+function _applyBringScrollThreshold(listEl, visibleLimit, totalCount) {
+    if (!listEl) return;
+    if (totalCount <= visibleLimit) {
+        listEl.style.maxHeight = '';
+        listEl.style.overflowY = '';
+        listEl.style.paddingRight = '';
+        return;
+    }
+
+    listEl.style.overflowY = 'auto';
+    listEl.style.paddingRight = '4px';
+
+    requestAnimationFrame(() => {
+        const targetChild = listEl.children[visibleLimit - 1];
+        if (!targetChild) return;
+        const maxH = targetChild.offsetTop + targetChild.offsetHeight;
+        if (maxH > 0) {
+            listEl.style.maxHeight = `${maxH}px`;
+        }
+    });
+}
+
 function renderBringWidget() {
     const container = document.getElementById('bring-widget-body');
     const subEl = document.getElementById('bring-subtitle');
+    const section = document.getElementById('bring') || document.querySelector('[data-widget-id="bring"]');
     if (!container) return;
 
-    const section = document.querySelector('[data-widget-id="bring"]');
     const isBlock = section?.getAttribute('data-view-mode') === 'block';
+    const visibleLimit = isBlock ? 6 : 3;
     const items = Array.isArray(_bringState.items) ? _bringState.items : [];
 
     if (subEl) {
@@ -279,37 +312,34 @@ function renderBringWidget() {
     let statusBadgeHtml = '';
     if (_bringState.loading && _bringState.loadingAction === 'add') {
         statusBadgeHtml = `
-            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+            <span class="badge-bring inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span>Ajout</span>
             </span>
         `;
     } else if (_bringState.loading && _bringState.loadingAction === 'complete') {
         statusBadgeHtml = `
-            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
-                <span>Suppression</span>
+            <span class="badge-bring inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                <span>Coché</span>
             </span>
         `;
     } else if (_bringState.loading && _bringState.loadingAction === 'update') {
         statusBadgeHtml = `
-            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-600 dark:text-teal-400">
+            <span class="badge-bring inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold">
                 <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 <span>Mise à jour</span>
             </span>
         `;
     }
 
-    const visibleItems = items;
+    const listGridClass = isBlock
+        ? 'relative grid grid-cols-1 md:grid-cols-2 gap-2.5 content-start'
+        : 'relative space-y-2';
 
-    const scrollBoxClass = isBlock
-        ? 'max-h-[190px] overflow-y-auto pr-1'
-        : 'max-h-[150px] overflow-y-auto pr-1';
-
-    const itemsHtml = visibleItems.length
-        ? `<div class="${scrollBoxClass}">
-            <div class="${isBlock ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'space-y-2'}">
-                ${visibleItems
+    const itemsHtml = items.length
+        ? `<div id="bring-items-list" class="${listGridClass}">
+            ${items
             .map((it) => {
                 const itemKey = _getBringItemKey(it);
                 const safeKey = itemKey.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -321,14 +351,14 @@ function renderBringWidget() {
                 if (isEditing) {
                     return `
                         <form onsubmit="saveBringItemEdit(event, '${safeKey}')"
-                            class="sub-card w-full px-3 py-2 flex flex-wrap items-center gap-2 border-teal-500/70">
+                            class="sub-card w-full px-3 py-2 flex flex-wrap items-center gap-2">
                             <input id="bring-edit-name-input" type="text" value="${safeName}" placeholder="Article"
-                                class="theme-pill flex-1 min-w-[110px] px-2.5 py-1.5 rounded-lg text-xs font-bold outline-none focus:border-teal-500" />
+                                class="theme-pill flex-1 min-w-[110px] px-2.5 py-1.5 rounded-lg text-xs font-bold outline-none" />
                             <input id="bring-edit-spec-input" type="text" value="${safeSpec}" placeholder="Qté / note"
-                                class="theme-pill w-24 sm:w-28 px-2.5 py-1.5 rounded-lg text-xs font-semibold outline-none focus:border-teal-500" />
+                                class="theme-pill w-24 sm:w-28 px-2.5 py-1.5 rounded-lg text-xs font-semibold outline-none" />
                             <div class="flex items-center gap-1 shrink-0">
                                 <button type="submit" title="Enregistrer"
-                                    class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-white bg-teal-600 hover:bg-teal-500 cursor-pointer">
+                                    class="badge-bring px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer hover:opacity-90">
                                     OK
                                 </button>
                                 <button type="button" onclick="cancelEditBringItem(event)" title="Annuler"
@@ -341,21 +371,31 @@ function renderBringWidget() {
                 }
 
                 return `
-                    <div class="sub-card w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:border-teal-500/60">
-                        <button type="button" onclick="checkBringItem('${safeCheckId}')"
-                            title="Marquer comme acheté"
-                            class="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer">
-                            <span class="w-4 h-4 rounded-md border border-teal-500/60 flex items-center justify-center shrink-0"></span>
-                            <span class="text-xs sm:text-sm font-bold truncate">${it.name}</span>
-                        </button>
+                    <div onclick="checkBringItem('${safeCheckId}')"
+                        class="sub-card w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer group hover:opacity-95 transition-all">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <button type="button"
+                                onclick="event.stopPropagation(); checkBringItem('${safeCheckId}')"
+                                title="Marquer comme acheté"
+                                aria-label="Marquer ${safeName} comme acheté"
+                                class="badge-bring w-6 h-6 rounded-lg flex items-center justify-center shrink-0 cursor-pointer transition-all">
+                                <span data-check-dot="true"
+                                    class="w-2.5 h-2.5 rounded-sm transition-opacity opacity-0 group-hover:opacity-75"
+                                    style="background-color: currentColor;"></span>
+                            </button>
+                            <span class="text-xs sm:text-sm font-extrabold truncate">${it.name}</span>
+                        </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             ${it.spec
-                                ? `<span class="theme-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold text-subtle">${it.spec}</span>`
+                                ? `<span class="badge-bring px-2.5 py-0.5 rounded-lg text-[11px] font-bold">${it.spec}</span>`
                                 : ''
                             }
-                            <button type="button" onclick="startEditBringItem(event, '${safeKey}')"
+                            <button type="button"
+                                onclick="startEditBringItem(event, '${safeKey}')"
+                                onmouseenter="this.classList.remove('theme-pill', 'text-subtle'); this.classList.add('badge-bring');"
+                                onmouseleave="this.classList.remove('badge-bring'); this.classList.add('theme-pill', 'text-subtle');"
                                 title="Modifier nom ou quantité"
-                                class="theme-pill p-1.5 rounded-lg text-subtle hover:text-teal-600 dark:hover:text-teal-400 cursor-pointer">
+                                class="theme-pill p-1.5 rounded-lg text-subtle cursor-pointer transition-colors">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
@@ -363,29 +403,10 @@ function renderBringWidget() {
                 `;
             })
             .join('')}
-            </div>
            </div>`
         : `<div class="sub-card p-4 text-xs font-semibold text-subtle text-center">
             ${_bringState.error || 'Aucun article à acheter pour le moment.'}
            </div>`;
-
-    const extraSubNote = '';
-
-    const quickAddHtml = `
-        <form onsubmit="addBringItemFromForm(event)" class="flex items-center gap-2.5 pt-0.5">
-            <input id="bring-new-item-input" type="text" placeholder="Ajouter un article..."
-                class="sub-card flex-1 min-w-0 px-3.5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold outline-none focus:border-teal-500" />
-            ${isBlock
-            ? `<input id="bring-new-spec-input" type="text" placeholder="Qté / note"
-                        class="sub-card w-32 sm:w-44 px-3.5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold outline-none focus:border-teal-500" />`
-            : ''
-        }
-            <button type="submit" title="Ajouter"
-                class="px-4 py-2.5 sm:py-3 rounded-xl text-sm font-extrabold text-white bg-teal-600 hover:bg-teal-500 cursor-pointer shrink-0">
-                +
-            </button>
-        </form>
-    `;
 
     container.innerHTML = `
         <div class="space-y-3 my-auto">
@@ -397,10 +418,12 @@ function renderBringWidget() {
             : ''
         }
             ${itemsHtml}
-            ${extraSubNote}
-            ${quickAddHtml}
         </div>
     `;
+
+    const listEl = document.getElementById('bring-items-list');
+    _applyBringScrollThreshold(listEl, visibleLimit, items.length);
+    _bringLastLayoutMode = isBlock;
 
     if (typeof renderIcons === 'function') {
         renderIcons();
@@ -409,8 +432,20 @@ function renderBringWidget() {
     }
 }
 
+function _observeBringSizeChanges() {
+    const sectionEl = document.getElementById('bring') || document.querySelector('[data-widget-id="bring"]');
+    if (!sectionEl || typeof MutationObserver === 'undefined') return;
+    const obs = new MutationObserver(() => {
+        const isBlock = sectionEl.getAttribute('data-view-mode') === 'block';
+        if (isBlock !== _bringLastLayoutMode) renderBringWidget();
+    });
+    obs.observe(sectionEl, { attributes: true, attributeFilter: ['data-view-mode'] });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     renderBringWidget();
+    _observeBringSizeChanges();
     fetchBringList(false, 'background');
+    window.addEventListener('resize', renderBringWidget);
     setInterval(() => fetchBringList(false, 'background'), 60000);
 });

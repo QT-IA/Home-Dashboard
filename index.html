@@ -134,7 +134,7 @@
                                 <i data-lucide="maximize-2" class="w-4 h-4"></i>
                             </button>
                             <a href="./lights.html" data-details-link
-                                class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-amber-500/50">
+                                class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
                                 <span data-details-label>Détails</span>
                                 <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                             </a>
@@ -298,7 +298,7 @@
                                 <i data-lucide="maximize-2" class="w-4 h-4"></i>
                             </button>
                             <a href="./outside.html" data-details-link
-                                class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-sky-500/50">
+                                class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
                                 <span data-details-label>Détails</span>
                                 <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                             </a>
@@ -369,7 +369,7 @@
                                 <i data-lucide="maximize-2" class="w-4 h-4"></i>
                             </button>
                             <a href="./outside.html#velib" data-details-link
-                                class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-emerald-500/50">
+                                class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
                                 <span data-details-label>Détails</span>
                                 <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                             </a>
@@ -386,8 +386,7 @@
                     class="glass-card p-6 sm:p-7 flex flex-col justify-between gap-5">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3.5 min-w-0">
-                            <div
-                                class="w-12 h-12 rounded-2xl badge-bring">
+                            <div class="w-12 h-12 rounded-2xl badge-bring">
                                 <i data-lucide="shopping-cart" class="w-6 h-6"></i>
                             </div>
                             <div class="min-w-0">
@@ -400,14 +399,29 @@
                                 class="theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer">
                                 <i data-lucide="maximize-2" class="w-4 h-4"></i>
                             </button>
-                            <a href="./perso.html" data-details-link id="music-details-link"
+                            <a href="./perso.html" data-details-link
                                 class="theme-pill px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                                title="Ouvrir le lecteur complet">
+                                title="Ouvrir la page courses">
                                 <span data-details-label>Détails</span>
                                 <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                             </a>
                         </div>
                     </div>
+
+                    <form id="bring-add-form" onsubmit="addBringItemFromForm(event)"
+                        class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                        <input id="bring-new-item-input" type="text" autocomplete="off"
+                            placeholder="Ajouter un article..."
+                            class="sub-card flex-1 min-w-0 px-3.5 py-2.5 text-xs sm:text-sm font-medium bg-transparent focus:outline-none" />
+                        <input id="bring-new-spec-input" type="text" autocomplete="off"
+                            placeholder="Qté / note"
+                            class="sub-card w-24 sm:w-32 px-3 py-2.5 text-xs sm:text-sm font-medium bg-transparent focus:outline-none shrink-0" />
+                        <button id="bring-add-btn" type="submit" title="Ajouter l'article"
+                            class="badge-bring px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer hover:opacity-90 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Ajouter</span>
+                        </button>
+                    </form>
 
                     <div id="bring-widget-body" class="flex-1 flex flex-col justify-center"></div>
                 </section>
@@ -468,6 +482,12 @@
                                 class="theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer">
                                 <i data-lucide="maximize-2" class="w-4 h-4"></i>
                             </button>
+                            <a href="./perso.html" data-details-link id="music-details-link"
+                                class="theme-pill px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                                title="Ouvrir le lecteur complet">
+                                <span data-details-label>Détails</span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </a>
                         </div>
                     </div>
 
