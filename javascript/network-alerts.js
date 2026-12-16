@@ -69,6 +69,10 @@
 
         if (!badge || !title || !sub) return;
 
+        if (typeof dashboardState !== 'undefined') {
+            dashboardState.networkOnline = state.online;
+        }
+
         if (!state.online) {
             title.textContent = 'Hors connexion';
             sub.textContent = 'Aucune connexion détectée';
@@ -109,7 +113,64 @@
             state.pingMs = Math.max(1, Math.round(performance.now() - start));
             state.online = true;
         } catch (_) {
-            state.online = navigator.onLine;
+            state.online = false;
+            state.pingMs = null;
+        } finally {
+            clearTimeout(timer);
+            renderNetworkBadge();
+        }
+    }function renderNetworkBadge() {
+        const badge = document.getElementById('network-badge');
+        const title = document.getElementById('network-title');
+        const sub = document.getElementById('network-sub');
+
+        if (!badge || !title || !sub) return;
+
+        if (typeof dashboardState !== 'undefined') {
+            dashboardState.networkOnline = state.online;
+        }
+
+        if (!state.online) {
+            title.textContent = 'Hors connexion';
+            sub.textContent = 'Aucune connexion détectée';
+            badge.className =
+                'px-4 py-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-3 transition-colors duration-200';
+            setNetworkIconColor(false);
+            return;
+        }
+
+        const pingText = state.pingMs !== null ? `${state.pingMs} ms` : 'mesure...';
+        title.textContent = `${NETWORK_LABEL} • Actif`;
+        sub.textContent = `Ping : ${pingText}`;
+        badge.className =
+            'theme-pill px-4 py-2.5 rounded-2xl text-xs flex items-center gap-3 transition-colors duration-200';
+        setNetworkIconColor(true);
+    }
+
+    async function checkRealNetwork() {
+        if (!navigator.onLine) {
+            state.online = false;
+            state.pingMs = null;
+            renderNetworkBadge();
+            return;
+        }
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const start = performance.now();
+
+        try {
+            await fetch(`https://1.1.1.1/cdn-cgi/trace?t=${Date.now()}`, {
+                method: 'GET',
+                cache: 'no-store',
+                mode: 'no-cors',
+                signal: controller.signal
+            });
+
+            state.pingMs = Math.max(1, Math.round(performance.now() - start));
+            state.online = true;
+        } catch (_) {
+            state.online = false;
             state.pingMs = null;
         } finally {
             clearTimeout(timer);
