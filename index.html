@@ -305,12 +305,12 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 my-auto py-2">
-                        <div class="flex items-center gap-4">
-                            <span id="weather-temp" class="text-5xl font-extrabold">--°C</span>
-                            <div>
-                                <div id="weather-desc" class="font-bold text-base">Chargement...</div>
-                                <div id="weather-extra" class="text-xs sm:text-sm text-subtle">Ressenti --°C • Humidité --% • Vent -- km/h</div>
+                    <div id="weather-main-stage" class="weather-stage my-auto py-2">
+                        <div class="weather-primary-group">
+                            <span id="weather-temp" class="weather-temp-display">--°C</span>
+                            <div class="weather-condition-box">
+                                <div id="weather-desc" class="weather-condition-label">Chargement...</div>
+                                <div id="weather-extra" class="weather-meta-line">Ressenti --°C • Humidité --% • Vent -- km/h</div>
                             </div>
                         </div>
                         <div id="weather-hourly-slots" class="grid grid-cols-3 gap-2.5 text-center"></div>

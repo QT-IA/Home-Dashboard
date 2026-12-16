@@ -4,6 +4,35 @@
 
 const COLOR_PALETTE = ['#ff6b00', '#fde047', '#ffffff', '#38bdf8', '#a855f7', '#f43f5e'];
 
+function getVarmblixtLightTheme() {
+  const isLightMode = document.documentElement.getAttribute('data-theme') !== 'dark';
+  const v = dashboardState.lights.varmblixt;
+  const isWhite = String(v.color || '').toLowerCase() === '#ffffff';
+
+  if (isLightMode && isWhite) {
+    return {
+      isWhiteInLight: true,
+      cardStyle:
+        'background: linear-gradient(135deg, rgba(241, 245, 249, 0.95) 0%, rgba(226, 232, 240, 0.6) 100%); border-color: rgba(100, 116, 139, 0.45); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);',
+      lampBg: '#f8fafc',
+      lampBorder: '#64748b',
+      ringBorder: '#334155',
+      statusColor: '#334155'
+    };
+  }
+
+  return {
+    isWhiteInLight: false,
+    cardStyle: v.on
+      ? `background: linear-gradient(135deg, ${v.color}22 0%, ${v.color}08 100%); border-color: ${v.color}66;`
+      : '',
+    lampBg: v.on ? `${v.color}28` : 'transparent',
+    lampBorder: v.on ? v.color : 'rgba(148,163,184,0.4)',
+    ringBorder: v.on ? v.color : '#94a3b8',
+    statusColor: v.on ? v.color : '#94a3b8'
+  };
+}
+
 function renderLightsOverview() {
   const container = document.getElementById('lights-overview-container');
   if (!container) return;
@@ -14,9 +43,8 @@ function renderLightsOverview() {
   const groupOn = activeBulbs > 0;
   const avgBrightness = group.bulbs[0].brightness;
 
-  const varmStyle = v.on
-    ? `background: linear-gradient(135deg, ${v.color}22 0%, ${v.color}08 100%); border-color: ${v.color}66;`
-    : '';
+  const vt = getVarmblixtLightTheme();
+  const varmStyle = v.on ? vt.cardStyle : (vt.isWhiteInLight ? 'border-color: rgba(100, 116, 139, 0.35);' : '');
   const kajStyle = groupOn
     ? `background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0.04) 100%); border-color: rgba(245, 158, 11, 0.45);`
     : '';
@@ -27,12 +55,12 @@ function renderLightsOverview() {
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 border-2"
-               style="background:${v.on ? v.color + '28' : 'transparent'}; border-color:${v.on ? v.color : 'rgba(148,163,184,0.4)'}">
-            <div class="w-5 h-5 rounded-full border-4" style="border-color:${v.on ? v.color : '#94a3b8'}"></div>
+               style="background:${v.on ? vt.lampBg : 'transparent'}; border-color:${v.on ? vt.lampBorder : 'rgba(148,163,184,0.4)'}">
+            <div class="w-5 h-5 rounded-full border-4" style="border-color:${v.on ? vt.ringBorder : '#94a3b8'}"></div>
           </div>
           <div class="truncate">
             <div class="font-extrabold text-base truncate">${v.name}</div>
-            <div class="text-xs font-semibold" style="color:${v.on ? v.color : '#94a3b8'}">
+            <div class="text-xs font-semibold" style="color:${v.on ? vt.statusColor : '#94a3b8'}">
               ${v.on ? `Allumée • ${v.brightness}%` : 'Éteinte'}
             </div>
           </div>
@@ -51,10 +79,14 @@ function renderLightsOverview() {
       </div>
 
       <div class="flex items-center justify-between gap-1.5">
-        ${COLOR_PALETTE.map(c => `
-          <button onclick="setVarmblixtColor('${c}')" class="w-7 h-7 rounded-full border-2 cursor-pointer transition transform hover:scale-110"
-                  style="background:${c}; border-color:${v.color === c ? '#0f172a' : 'transparent'}"></button>
-        `).join('')}
+        ${COLOR_PALETTE.map(c => {
+          const isSelected = v.color === c;
+          const borderCol = isSelected ? '#0f172a' : (c.toLowerCase() === '#ffffff' ? 'rgba(100,116,139,0.45)' : 'transparent');
+          return `
+            <button onclick="setVarmblixtColor('${c}')" class="w-7 h-7 rounded-full border-2 cursor-pointer transition transform hover:scale-110"
+                    style="background:${c}; border-color:${borderCol}"></button>
+          `;
+        }).join('')}
       </div>
     </div>
 
@@ -104,14 +136,36 @@ function renderLightsDetailed() {
     const group = dashboardState.lights.kajplatsGroup;
     const activeBulbs = group.bulbs.filter(b => b.on).length;
 
+    const isLightMode = document.documentElement.getAttribute('data-theme') !== 'dark';
+    const isWhiteLight = isLightMode && String(v.color || '').toLowerCase() === '#ffffff';
+
+    const lampBg = !v.on
+      ? 'transparent'
+      : isWhiteLight
+        ? '#f1f5f9'
+        : `${v.color}22`;
+
+    const lampOuterBorder = !v.on
+      ? '#94a3b8'
+      : isWhiteLight
+        ? '#64748b'
+        : v.color;
+
+    const lampInnerBorder = !v.on
+      ? '#94a3b8'
+      : isWhiteLight
+        ? '#334155'
+        : v.color;
+
     container.innerHTML = `
     <!-- PANNEAU DÉTAILLÉ VARMBLIXT -->
-    <section class="glass-card p-6 space-y-5 ${dashboardState.rainAlert ? 'rain-alert-pulse border-sky-500' : ''}">
+    <section class="glass-card p-6 space-y-5 ${dashboardState.rainAlert ? 'rain-alert-pulse border-sky-500' : ''}"
+             style="${isWhiteLight ? 'border-color: rgba(100, 116, 139, 0.45);' : ''}">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3.5">
           <div class="w-14 h-14 rounded-full flex items-center justify-center border-2"
-               style="background:${v.on ? v.color + '22' : 'transparent'}; border-color:${v.on ? v.color : '#94a3b8'}">
-            <div class="w-6 h-6 rounded-full border-4" style="border-color:${v.on ? v.color : '#94a3b8'}"></div>
+               style="background:${lampBg}; border-color:${lampOuterBorder}; ${isWhiteLight && v.on ? 'box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.25);' : ''}">
+            <div class="w-6 h-6 rounded-full border-4" style="border-color:${lampInnerBorder}"></div>
           </div>
           <div>
             <h2 class="text-xl font-extrabold">${v.name}</h2>
@@ -138,10 +192,16 @@ function renderLightsDetailed() {
             <span class="uppercase font-mono text-subtle">${v.color}</span>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            ${COLOR_PALETTE.map(c => `
-              <button onclick="setVarmblixtColor('${c}')" class="w-9 h-9 rounded-full border-2 cursor-pointer transition transform hover:scale-110"
-                      style="background:${c}; border-color:${v.color === c ? '#3b82f6' : 'rgba(148,163,184,0.4)'}"></button>
-            `).join('')}
+            ${COLOR_PALETTE.map(c => {
+              const isSelected = v.color === c;
+              const borderCol = isSelected
+                ? '#3b82f6'
+                : (c.toLowerCase() === '#ffffff' ? 'rgba(100, 116, 139, 0.55)' : 'rgba(148, 163, 184, 0.4)');
+              return `
+                <button onclick="setVarmblixtColor('${c}')" class="w-9 h-9 rounded-full border-2 cursor-pointer transition transform hover:scale-110"
+                        style="background:${c}; border-color:${borderCol}"></button>
+              `;
+            }).join('')}
           </div>
         </div>
       </div>
@@ -184,10 +244,16 @@ function renderLightsDetailed() {
             </div>
 
             <div class="flex items-center gap-1.5">
-              ${['#fde047', '#ffffff', '#ff6b00', '#38bdf8'].map(c => `
-                <button onclick="setSingleKajplatsColor(${b.id}, '${c}')" class="w-6 h-6 rounded-full border cursor-pointer"
-                        style="background:${c}; border-color:${b.color === c ? '#3b82f6' : 'rgba(148,163,184,0.4)'}"></button>
-              `).join('')}
+              ${['#fde047', '#ffffff', '#ff6b00', '#38bdf8'].map(c => {
+                const isSelected = b.color === c;
+                const borderCol = isSelected
+                  ? '#3b82f6'
+                  : (c.toLowerCase() === '#ffffff' ? 'rgba(100, 116, 139, 0.55)' : 'rgba(148, 163, 184, 0.4)');
+                return `
+                  <button onclick="setSingleKajplatsColor(${b.id}, '${c}')" class="w-6 h-6 rounded-full border cursor-pointer"
+                          style="background:${c}; border-color:${borderCol}"></button>
+                `;
+              }).join('')}
             </div>
           </div>
         `).join('')}

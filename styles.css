@@ -1073,3 +1073,185 @@ html[data-theme="dark"] .forecast-weather-icon.weather-state-storm {
   box-shadow: none !important;
   padding: 0 !important;
 }
+
+/* Couleurs d'icônes météo (horaires et prévisions) sans fond */
+.hourly-weather-icon,
+.forecast-weather-icon {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.hourly-weather-icon.weather-state-clear,
+.forecast-weather-icon.weather-state-clear {
+  color: #d97706 !important;
+}
+html[data-theme="dark"] .hourly-weather-icon.weather-state-clear,
+html[data-theme="dark"] .forecast-weather-icon.weather-state-clear {
+  color: #fbbf24 !important;
+}
+
+.hourly-weather-icon.weather-state-cloudy,
+.forecast-weather-icon.weather-state-cloudy {
+  color: #64748b !important;
+}
+html[data-theme="dark"] .hourly-weather-icon.weather-state-cloudy,
+html[data-theme="dark"] .forecast-weather-icon.weather-state-cloudy {
+  color: #94a3b8 !important;
+}
+
+.hourly-weather-icon.weather-state-rain,
+.forecast-weather-icon.weather-state-rain {
+  color: #0284c7 !important;
+}
+html[data-theme="dark"] .hourly-weather-icon.weather-state-rain,
+html[data-theme="dark"] .forecast-weather-icon.weather-state-rain {
+  color: #38bdf8 !important;
+}
+
+.hourly-weather-icon.weather-state-snow,
+.forecast-weather-icon.weather-state-snow {
+  color: #0891b2 !important;
+}
+html[data-theme="dark"] .hourly-weather-icon.weather-state-snow,
+html[data-theme="dark"] .forecast-weather-icon.weather-state-snow {
+  color: #22d3ee !important;
+}
+
+.hourly-weather-icon.weather-state-storm,
+.forecast-weather-icon.weather-state-storm {
+  color: #7c3aed !important;
+}
+html[data-theme="dark"] .hourly-weather-icon.weather-state-storm,
+html[data-theme="dark"] .forecast-weather-icon.weather-state-storm {
+  color: #a78bfa !important;
+}
+
+/* Mise en page commune */
+#weather .weather-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  #weather .weather-stage {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+#weather .weather-primary-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Mode PETIT (sous-bloc) : compact et sobre */
+#weather[data-view-mode="sub"] .weather-temp-display {
+  font-size: 2.5rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+#weather[data-view-mode="sub"] .weather-condition-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+#weather[data-view-mode="sub"] .weather-meta-line {
+  font-size: 0.78rem;
+  opacity: 0.75;
+  margin-top: 0.15rem;
+}
+
+/* Mode GRAND (bloc) : température mise en valeur, état en badge, infos encadrées */
+#weather[data-view-mode="block"] .weather-stage {
+  gap: 1.75rem;
+}
+
+#weather[data-view-mode="block"] .weather-temp-display {
+  font-size: 3.75rem;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+#weather[data-view-mode="block"] .weather-condition-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+#weather[data-view-mode="block"] .weather-meta-line {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+/* En mode GRAND : étaler la zone centrale et agrandir les créneaux horaires */
+#weather[data-view-mode="block"] .weather-stage {
+  gap: 2.25rem;
+}
+
+#weather[data-view-mode="block"] #weather-hourly-slots {
+  flex: 1;
+  max-width: 640px;
+  gap: 0.75rem;
+}
+
+#weather[data-view-mode="block"] .hourly-slot-card {
+  padding: 1rem 0.75rem;
+  border-radius: 1.15rem;
+  min-height: 6.75rem;
+}
+
+#weather[data-view-mode="block"] .hourly-slot-time {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+#weather[data-view-mode="block"] .hourly-slot-temp {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-top: 0.35rem;
+  margin-bottom: 0.45rem;
+}
+
+#weather[data-view-mode="block"] .hourly-weather-icon {
+  width: 1.45rem !important;
+  height: 1.45rem !important;
+}
+
+/* Sécurise la visibilité du cadre et de la lampe Varmblixt en mode clair avec couleur blanche */
+html[data-theme="light"] [data-light-id*="varmblixt"] .sub-card,
+html[data-theme="light"] #lights-overview-container .varmblixt-card,
+html[data-theme="light"] #lights-detailed-container .varmblixt-card {
+  border-color: rgba(100, 116, 139, 0.35) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .varmblixt-lamp-visual[data-color="#ffffff"],
+html[data-theme="light"] .varmblixt-lamp-visual[data-color="#FFFFFF"] {
+  background-color: #f1f5f9 !important;
+  border: 1.5px solid #94a3b8 !important;
+  color: #334155 !important;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.2) !important;
+}

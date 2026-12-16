@@ -81,7 +81,7 @@ function renderWeatherFromApi(data) {
     const offsets = isWeatherBlock ? [2, 5, 8, 11, 14] : [2, 5, 8];
 
     hourlySlots.className = isWeatherBlock
-      ? 'grid grid-cols-3 sm:grid-cols-5 gap-2.5 text-center'
+      ? 'grid grid-cols-3 sm:grid-cols-5 gap-3 text-center'
       : 'grid grid-cols-3 gap-2.5 text-center';
 
     const nowHour = new Date().getHours();
@@ -96,12 +96,12 @@ function renderWeatherFromApi(data) {
         if (!data.hourly.time[idx]) return null;
         const hLabel = `${Number(data.hourly.time[idx].slice(11, 13))}h`;
         const hTemp = Math.round(data.hourly.temperature_2m[idx]);
-        const hIcon = decodeWeatherCode(data.hourly.weather_code[idx]).icon;
+        const hInfo = decodeWeatherCode(data.hourly.weather_code[idx]);
         return `
-          <div class="sub-card px-3.5 py-3">
-            <div class="text-xs text-subtle">${hLabel}</div>
-            <div class="font-bold text-sm my-1">${hTemp}°</div>
-            <i data-lucide="${hIcon}" class="w-4 h-4 mx-auto text-sky-500"></i>
+          <div class="sub-card hourly-slot-card px-3.5 py-3 flex flex-col items-center justify-center">
+            <div class="text-xs text-subtle hourly-slot-time">${hLabel}</div>
+            <div class="font-bold text-sm my-1 hourly-slot-temp">${hTemp}°</div>
+            <i data-lucide="${hInfo.icon}" class="w-4 h-4 mx-auto hourly-weather-icon ${hInfo.stateClass}"></i>
           </div>
         `;
       })
