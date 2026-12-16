@@ -890,3 +890,55 @@ html[data-theme="dark"][data-ui-theme="cyber-neon"] {
   font-size: 1rem;
   line-height: 1;
 }
+
+/* Icônes des boutons du dock alignées sur les badges de catégorie */
+.dock-item .dock-icon-home,
+.dock-item svg.dock-icon-home {
+  color: var(--badge-home-fg) !important;
+  stroke: var(--badge-home-fg) !important;
+}
+
+.dock-item .dock-icon-lights,
+.dock-item svg.dock-icon-lights {
+  color: var(--badge-lights-fg) !important;
+  stroke: var(--badge-lights-fg) !important;
+}
+
+.dock-item .dock-icon-weather,
+.dock-item svg.dock-icon-weather {
+  color: var(--badge-weather-fg) !important;
+  stroke: var(--badge-weather-fg) !important;
+}
+
+/* Fond, bordure et point actif selon la catégorie et le thème */
+.dock-item.dock-home.active {
+  background: var(--badge-home-bg);
+}
+.dock-item.dock-home.active::after {
+  background-color: var(--badge-home-fg);
+}
+
+.dock-item.dock-lights.active {
+  background: var(--badge-lights-bg);
+}
+.dock-item.dock-lights.active::after {
+  background-color: var(--badge-lights-fg);
+}
+
+.dock-item.dock-weather.active {
+  background: var(--badge-weather-bg);
+}
+.dock-item.dock-weather.active::after {
+  background-color: var(--badge-weather-fg);
+}
+
+/* Point actif pour la musique (violet Deezer / orange SoundCloud via currentColor) */
+.dock-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: currentColor;
+}

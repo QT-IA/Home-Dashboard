@@ -73,29 +73,29 @@ function renderMacOSDock() {
     try {
         const s = localStorage.getItem('home_dashboard_music_app');
         if (s === 'soundcloud' || s === 'deezer') savedApp = s;
-    } catch (e) {}
+    } catch (e) { }
 
     const musicColorClass = savedApp === 'deezer' ? 'text-violet-600 dark:text-violet-400' : 'text-orange-500';
     const musicActiveClass = savedApp === 'deezer' ? 'active bg-violet-600/20 text-violet-600 dark:text-violet-400' : 'active bg-orange-500/20 text-orange-500';
 
     dockContainer.innerHTML = `
     <div class="macos-dock">
-      <a href="./index.html" class="dock-item ${isHome ? 'active bg-sky-500/20 text-sky-500' : 'theme-pill text-main'}" title="Accueil">
-        <i data-lucide="layout-grid" class="w-6 h-6"></i>
+      <a href="./index.html" class="dock-item dock-home ${isHome ? 'active' : 'theme-pill'}" title="Accueil">
+        <i data-lucide="layout-grid" class="w-6 h-6 dock-icon-home"></i>
       </a>
 
       <div class="dock-separator"></div>
 
-      <a href="./lights.html" class="dock-item ${isLights ? 'active bg-amber-500/20 text-amber-500' : 'theme-pill text-amber-500'}" title="Lumières">
-        <i data-lucide="lightbulb" class="w-6 h-6"></i>
+      <a href="./lights.html" class="dock-item dock-lights ${isLights ? 'active' : 'theme-pill'}" title="Lumières">
+        <i data-lucide="lightbulb" class="w-6 h-6 dock-icon-lights"></i>
       </a>
 
       <a href="./music.html" class="dock-item ${isMusic ? musicActiveClass : `theme-pill ${musicColorClass}`}" title="Musique">
         <i data-lucide="headphones" class="w-6 h-6"></i>
       </a>
 
-      <a href="./outside.html" class="dock-item ${isOutside ? 'active bg-blue-500/20 text-blue-500' : 'theme-pill text-blue-500'}" title="Météo & Transports">
-        <i data-lucide="cloud-sun" class="w-6 h-6"></i>
+      <a href="./outside.html" class="dock-item dock-weather ${isOutside ? 'active' : 'theme-pill'}" title="Météo & Transports">
+        <i data-lucide="cloud-sun" class="w-6 h-6 dock-icon-weather"></i>
       </a>
     </div>
   `;

@@ -41,6 +41,12 @@
 
             <div class="flex items-center gap-2.5">
                 <span id="clock-time" class="text-xl font-extrabold mr-2">10:35</span>
+                <button id="btn-edit-mode" type="button" onclick="toggleDashboardEditMode()"
+                    aria-pressed="false"
+                    class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all duration-200">
+                    <i id="edit-mode-icon" data-lucide="layout-template" class="w-4 h-4 text-sky-500"></i>
+                    <span id="edit-mode-label">Éditer</span>
+                </button>
                 <button id="theme-toggle-btn" onclick="toggleTheme()"
                     class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer">
                     <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-indigo-500"></i>
@@ -48,6 +54,54 @@
                 </button>
             </div>
         </header>
+
+        <!-- BARRE MODE ÉDITION -->
+        <div id="edit-mode-toolbar"
+            class="hidden glass-card toolbar-card p-4 sm:p-5 border-sky-500/40 transition-all">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-500 shrink-0">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm sm:text-base flex items-center gap-2">
+                            <span>Mode Édition actif</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-500">Auto-sauvegardé</span>
+                        </div>
+                        <p class="text-xs text-subtle">Personnalisez le thème visuel commun à l'ensemble des pages.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="resetDashboardLayout()"
+                        class="theme-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 hover:border-rose-400 cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-500"></i>
+                        <span>Réinitialiser</span>
+                    </button>
+                    <button type="button" onclick="toggleDashboardEditMode(false)"
+                        class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-sky-500 hover:bg-sky-400 flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Terminer</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Masqué sur les pages secondaires : blocs réservés à index.html -->
+            <div class="hidden mt-4 pt-3.5 border-t border-slate-300/30 dark:border-slate-700/50">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-subtle mb-2.5">
+                    Blocs du tableau de bord (cliquer pour afficher / masquer)
+                </div>
+                <div id="edit-widgets-visibility-bar" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <!-- Choix du thème visuel -->
+            <div class="mt-4 pt-3.5 border-t border-slate-300/30 dark:border-slate-700/50">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-subtle mb-2.5">
+                    Thème des blocs et fonds
+                </div>
+                <div id="edit-themes-bar" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+        </div>
 
         <!-- BARRE DE SCÈNES & MINUTEUR D'EXTINCTION -->
         <section class="glass-card toolbar-card p-4 flex flex-wrap items-center justify-between gap-4">
@@ -98,6 +152,7 @@
     <script src="./javascript/lights.js"></script>
     <script src="./javascript/music.js"></script>
     <script src="./javascript/widgets.js"></script>
+    <script src="./javascript/secondary-theme-edit.js"></script>
     <script src="./javascript/app.js"></script>
 </body>
 
