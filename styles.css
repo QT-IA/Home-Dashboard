@@ -1487,3 +1487,157 @@ html[data-theme="dark"][data-ui-theme="cyber-neon"] #sleep-timer-progress {
   pointer-events: none;
   box-shadow: none;
 }
+
+:root {
+  --badge-calendar-bg: rgba(99, 102, 241, 0.15);
+  --badge-calendar-border: rgba(99, 102, 241, 0.34);
+  --badge-calendar-fg: #4f46e5;
+}
+
+html[data-theme="dark"] {
+  --badge-calendar-bg: rgba(129, 140, 248, 0.16);
+  --badge-calendar-border: rgba(129, 140, 248, 0.34);
+  --badge-calendar-fg: #a5b4fc;
+}
+
+html[data-ui-theme="wood-forest"] {
+  --badge-calendar-bg: rgba(21, 128, 61, 0.15);
+  --badge-calendar-border: rgba(21, 128, 61, 0.35);
+  --badge-calendar-fg: #15803d;
+}
+
+html[data-theme="dark"][data-ui-theme="wood-forest"] {
+  --badge-calendar-bg: rgba(74, 222, 128, 0.16);
+  --badge-calendar-border: rgba(74, 222, 128, 0.35);
+  --badge-calendar-fg: #86efac;
+}
+
+html[data-ui-theme="amber-dusk"] {
+  --badge-calendar-bg: rgba(225, 29, 72, 0.14);
+  --badge-calendar-border: rgba(225, 29, 72, 0.34);
+  --badge-calendar-fg: #be123c;
+}
+
+html[data-theme="dark"][data-ui-theme="amber-dusk"] {
+  --badge-calendar-bg: rgba(251, 113, 133, 0.18);
+  --badge-calendar-border: rgba(251, 113, 133, 0.36);
+  --badge-calendar-fg: #fda4af;
+}
+
+html[data-ui-theme="cyber-neon"] {
+  --badge-calendar-bg: rgba(6, 182, 212, 0.16);
+  --badge-calendar-border: rgba(6, 182, 212, 0.42);
+  --badge-calendar-fg: #0891b2;
+}
+
+html[data-theme="dark"][data-ui-theme="cyber-neon"] {
+  --badge-calendar-bg: rgba(34, 211, 238, 0.16);
+  --badge-calendar-border: rgba(34, 211, 238, 0.45);
+  --badge-calendar-fg: #22d3ee;
+}
+
+.badge-calendar {
+  background: var(--badge-calendar-bg);
+  border: 1px solid var(--badge-calendar-border);
+  color: var(--badge-calendar-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+:root {
+  --cal-badge-icloud-bg: rgba(2, 132, 199, 0.14);
+  --cal-badge-icloud-border: rgba(2, 132, 199, 0.32);
+  --cal-badge-icloud-fg: #0369a1;
+
+  --cal-badge-google-bg: rgba(79, 70, 229, 0.14);
+  --cal-badge-google-border: rgba(79, 70, 229, 0.32);
+  --cal-badge-google-fg: #4338ca;
+}
+
+html[data-theme="dark"] {
+  --cal-badge-icloud-bg: rgba(56, 189, 248, 0.18);
+  --cal-badge-icloud-border: rgba(56, 189, 248, 0.42);
+  --cal-badge-icloud-fg: #7dd3fc;
+
+  --cal-badge-google-bg: rgba(129, 140, 248, 0.18);
+  --cal-badge-google-border: rgba(129, 140, 248, 0.42);
+  --cal-badge-google-fg: #c7d2fe;
+}
+
+html[data-ui-theme="wood-forest"] {
+  --cal-badge-icloud-bg: rgba(13, 148, 136, 0.15);
+  --cal-badge-icloud-border: rgba(13, 148, 136, 0.35);
+  --cal-badge-icloud-fg: #0f766e;
+
+  --cal-badge-google-bg: rgba(21, 128, 61, 0.15);
+  --cal-badge-google-border: rgba(21, 128, 61, 0.35);
+  --cal-badge-google-fg: #15803d;
+}
+
+html[data-theme="dark"][data-ui-theme="wood-forest"] {
+  --cal-badge-icloud-bg: rgba(45, 212, 191, 0.18);
+  --cal-badge-icloud-border: rgba(45, 212, 191, 0.42);
+  --cal-badge-icloud-fg: #99f6e4;
+
+  --cal-badge-google-bg: rgba(74, 222, 128, 0.18);
+  --cal-badge-google-border: rgba(74, 222, 128, 0.42);
+  --cal-badge-google-fg: #bbf7d0;
+}
+
+html[data-ui-theme="amber-dusk"] {
+  --cal-badge-icloud-bg: rgba(217, 119, 6, 0.15);
+  --cal-badge-icloud-border: rgba(217, 119, 6, 0.35);
+  --cal-badge-icloud-fg: #b45309;
+
+  --cal-badge-google-bg: rgba(225, 29, 72, 0.14);
+  --cal-badge-google-border: rgba(225, 29, 72, 0.34);
+  --cal-badge-google-fg: #be123c;
+}
+
+html[data-theme="dark"][data-ui-theme="amber-dusk"] {
+  --cal-badge-icloud-bg: rgba(251, 191, 36, 0.18);
+  --cal-badge-icloud-border: rgba(251, 191, 36, 0.42);
+  --cal-badge-icloud-fg: #fde68a;
+
+  --cal-badge-google-bg: rgba(251, 113, 133, 0.18);
+  --cal-badge-google-border: rgba(251, 113, 133, 0.42);
+  --cal-badge-google-fg: #fecdd3;
+}
+
+html[data-ui-theme="cyber-neon"] {
+  --cal-badge-icloud-bg: rgba(6, 182, 212, 0.16);
+  --cal-badge-icloud-border: rgba(6, 182, 212, 0.4);
+  --cal-badge-icloud-fg: #0e7490;
+
+  --cal-badge-google-bg: rgba(168, 85, 247, 0.16);
+  --cal-badge-google-border: rgba(168, 85, 247, 0.4);
+  --cal-badge-google-fg: #7e22ce;
+}
+
+html[data-theme="dark"][data-ui-theme="cyber-neon"] {
+  --cal-badge-icloud-bg: rgba(34, 211, 238, 0.18);
+  --cal-badge-icloud-border: rgba(34, 211, 238, 0.48);
+  --cal-badge-icloud-fg: #a5f3fc;
+
+  --cal-badge-google-bg: rgba(192, 132, 252, 0.18);
+  --cal-badge-google-border: rgba(192, 132, 252, 0.48);
+  --cal-badge-google-fg: #e9d5ff;
+}
+
+.cal-source-badge {
+  border: 1px solid transparent;
+}
+
+.cal-source-badge--icloud {
+  background: var(--cal-badge-icloud-bg);
+  border-color: var(--cal-badge-icloud-border);
+  color: var(--cal-badge-icloud-fg);
+}
+
+.cal-source-badge--google {
+  background: var(--cal-badge-google-bg);
+  border-color: var(--cal-badge-google-border);
+  color: var(--cal-badge-google-fg);
+}

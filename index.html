@@ -400,8 +400,9 @@
                                 class="theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer">
                                 <i data-lucide="maximize-2" class="w-4 h-4"></i>
                             </button>
-                            <a href="https://web.getbring.com" target="_blank" rel="noopener noreferrer" data-details-link
-                                class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-teal-500/50">
+                            <a href="./perso.html" data-details-link id="music-details-link"
+                                class="theme-pill px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                                title="Ouvrir le lecteur complet">
                                 <span data-details-label>Détails</span>
                                 <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                             </a>
@@ -409,6 +410,42 @@
                     </div>
 
                     <div id="bring-widget-body" class="flex-1 flex flex-col justify-center"></div>
+                </section>
+            </div>
+
+            <!-- LIGNE : CALENDRIER (GOOGLE / ICLOUD) -->
+            <div class="dashboard-row grid grid-cols-1 lg:grid-cols-2 gap-6" data-row-id="row-calendar">
+                <section id="calendar" data-widget-id="calendar" data-view-mode="sub"
+                    class="glass-card p-6 sm:p-7 flex flex-col justify-between gap-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl badge-calendar">
+                                <i data-lucide="calendar" class="w-6 h-6"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="font-bold text-lg sm:text-xl truncate">Agenda • Google & iCloud</h2>
+                                <p id="calendar-subtitle" class="text-xs sm:text-sm text-subtle truncate">Prochains événements</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" data-toggle-size="calendar" title="Réduire en sous-bloc / Agrandir en bloc"
+                                class="theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                            </button>
+                            <a href="./perso.html" data-details-link id="music-details-link"
+                                class="theme-pill px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                                title="Ouvrir le lecteur complet">
+                                <span data-details-label>Détails</span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="calendar-events-list" class="space-y-2.5 my-auto">
+                        <div data-calendar-loading="true" class="sub-card p-4 text-xs font-semibold text-subtle">
+                            Chargement des événements...
+                        </div>
+                    </div>
                 </section>
             </div>
 
@@ -428,6 +465,7 @@
     <script src="./javascript/network-alerts.js"></script>
     <script src="./javascript/index-layout.js"></script>
     <script src="./javascript/bring.js"></script>
+    <script src="./javascript/calendar.js"></script>
     <script src="./javascript/app.js"></script>
 </body>
 
