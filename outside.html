@@ -30,7 +30,7 @@
                 </a>
                 <div>
                     <h1 class="text-2xl font-extrabold">Météo Paris 20e & Transports</h1>
-                    <p id="outside-transport-page-sub" class="text-xs text-subtle">Mise à jour automatique</p>
+                    <p id="outside-transport-page-sub" class="text-xs text-subtle">Informations sur la vie extérieure</p>
                 </div>
             </div>
 
@@ -136,6 +136,25 @@
                         <div class="text-xs text-subtle">Risque pluie</div>
                         <div id="weather-rain-prob" class="text-lg font-extrabold mt-0.5 text-sky-500">--%</div>
                     </div>
+                </div>
+
+                <!-- Badge temps actuel au-dessus des prévisions -->
+                <div id="weather-current-banner"
+                    class="px-4 py-3 rounded-2xl flex items-center justify-between gap-3 transition-all duration-200 shadow-xs">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div id="weather-current-icon-box"
+                            class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+                            <i id="weather-current-banner-icon" data-lucide="cloud-sun" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">Météo actuelle</div>
+                            <div id="weather-current-banner-text" class="text-sm sm:text-base font-extrabold truncate">Chargement...</div>
+                        </div>
+                    </div>
+                    <span id="weather-current-pill"
+                        class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0">
+                        En direct
+                    </span>
                 </div>
 
                 <!-- Prévisions 4 jours -->

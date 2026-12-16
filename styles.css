@@ -942,3 +942,134 @@ html[data-theme="dark"][data-ui-theme="cyber-neon"] {
   border-radius: 999px;
   background-color: currentColor;
 }
+
+#weather-current-banner {
+  border-width: 1.5px;
+  border-style: solid;
+}
+
+/* Couvert / Brume */
+.weather-state-cloudy {
+  background: linear-gradient(135deg, rgba(100, 116, 139, 0.20), rgba(148, 163, 184, 0.10));
+  border-color: rgba(100, 116, 139, 0.45);
+  color: #1e293b;
+}
+.weather-state-cloudy .weather-banner-icon {
+  color: #475569;
+}
+.weather-state-cloudy #weather-current-pill {
+  background: rgba(100, 116, 139, 0.22);
+  color: #1e293b;
+}
+
+html[data-theme="dark"] .weather-state-cloudy {
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.22), rgba(71, 85, 105, 0.14));
+  border-color: rgba(148, 163, 184, 0.45);
+  color: #f1f5f9;
+}
+html[data-theme="dark"] .weather-state-cloudy .weather-banner-icon {
+  color: #cbd5e1;
+}
+html[data-theme="dark"] .weather-state-cloudy #weather-current-pill {
+  background: rgba(148, 163, 184, 0.24);
+  color: #f8fafc;
+}
+
+/* Soleil / Éclaircies */
+.weather-state-clear {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(251, 191, 36, 0.10));
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #78350f;
+}
+.weather-state-clear .weather-banner-icon {
+  color: #d97706;
+}
+.weather-state-clear #weather-current-pill {
+  background: rgba(245, 158, 11, 0.24);
+  color: #78350f;
+}
+
+html[data-theme="dark"] .weather-state-clear {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.12));
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fef3c7;
+}
+html[data-theme="dark"] .weather-state-clear .weather-banner-icon {
+  color: #fbbf24;
+}
+html[data-theme="dark"] .weather-state-clear #weather-current-pill {
+  background: rgba(245, 158, 11, 0.26);
+  color: #fde68a;
+}
+
+/* Pluie / Averses */
+.weather-state-rain {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(59, 130, 246, 0.10));
+  border-color: rgba(14, 165, 233, 0.5);
+  color: #0c4a6e;
+}
+.weather-state-rain .weather-banner-icon {
+  color: #0284c7;
+}
+.weather-state-rain #weather-current-pill {
+  background: rgba(14, 165, 233, 0.24);
+  color: #0c4a6e;
+}
+
+html[data-theme="dark"] .weather-state-rain {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(37, 99, 235, 0.14));
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #e0f2fe;
+}
+html[data-theme="dark"] .weather-state-rain .weather-banner-icon {
+  color: #38bdf8;
+}
+html[data-theme="dark"] .weather-state-rain #weather-current-pill {
+  background: rgba(14, 165, 233, 0.26);
+  color: #bae6fd;
+}
+
+.forecast-weather-icon.weather-state-rain {
+  color: #0284c7 !important;
+}
+html[data-theme="dark"] .forecast-weather-icon.weather-state-rain {
+  color: #38bdf8 !important;
+}
+
+.forecast-weather-icon.weather-state-clear {
+  color: #d97706 !important;
+}
+html[data-theme="dark"] .forecast-weather-icon.weather-state-clear {
+  color: #fbbf24 !important;
+}
+
+.forecast-weather-icon.weather-state-cloudy {
+  color: #64748b !important;
+}
+html[data-theme="dark"] .forecast-weather-icon.weather-state-cloudy {
+  color: #94a3b8 !important;
+}
+
+.forecast-weather-icon.weather-state-snow {
+  color: #0891b2 !important;
+}
+html[data-theme="dark"] .forecast-weather-icon.weather-state-snow {
+  color: #22d3ee !important;
+}
+
+.forecast-weather-icon.weather-state-storm {
+  color: #7c3aed !important;
+}
+html[data-theme="dark"] .forecast-weather-icon.weather-state-storm {
+  color: #a78bfa !important;
+}
+
+#weather-forecast-days .forecast-weather-icon,
+#weather-forecast-days svg.forecast-weather-icon,
+#weather-forecast-days [data-lucide] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}

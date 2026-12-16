@@ -4,14 +4,14 @@
 
 // Météo
 function decodeWeatherCode(code) {
-  if (code === 0) return { label: 'Ciel dégagé', icon: 'sun' };
-  if (code <= 2) return { label: 'Éclaircies', icon: 'cloud-sun' };
-  if (code === 3) return { label: 'Couvert', icon: 'cloud' };
-  if (code >= 45 && code <= 48) return { label: 'Brume / Brouillard', icon: 'cloud-fog' };
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { label: 'Pluie / Averses', icon: 'cloud-rain' };
-  if (code >= 71 && code <= 77) return { label: 'Neige', icon: 'snowflake' };
-  if (code >= 95) return { label: 'Orages', icon: 'cloud-lightning' };
-  return { label: 'Variable', icon: 'cloud-sun' };
+  if (code === 0) return { label: 'Ciel dégagé', icon: 'sun', stateClass: 'weather-state-clear' };
+  if (code <= 2) return { label: 'Éclaircies', icon: 'cloud-sun', stateClass: 'weather-state-clear' };
+  if (code === 3) return { label: 'Couvert', icon: 'cloud', stateClass: 'weather-state-cloudy' };
+  if (code >= 45 && code <= 48) return { label: 'Brume / Brouillard', icon: 'cloud-fog', stateClass: 'weather-state-cloudy' };
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { label: 'Pluie / Averses', icon: 'cloud-rain', stateClass: 'weather-state-rain' };
+  if (code >= 71 && code <= 77) return { label: 'Neige', icon: 'snowflake', stateClass: 'weather-state-snow' };
+  if (code >= 95) return { label: 'Orages', icon: 'cloud-lightning', stateClass: 'weather-state-storm' };
+  return { label: 'Variable', icon: 'cloud-sun', stateClass: 'weather-state-clear' };
 }
 
 function renderWeatherFromApi(data) {
@@ -26,6 +26,40 @@ function renderWeatherFromApi(data) {
   const humEl = document.getElementById('weather-humidity');
   const windEl = document.getElementById('weather-wind');
   const rainProbEl = document.getElementById('weather-rain-prob');
+
+  const allWeatherStates = [
+    'weather-state-clear',
+    'weather-state-cloudy',
+    'weather-state-rain',
+    'weather-state-snow',
+    'weather-state-storm'
+  ];
+
+  const bannerEl = document.getElementById('weather-current-banner');
+  const bannerTextEl = document.getElementById('weather-current-banner-text');
+  const bannerIconEl = document.getElementById('weather-current-banner-icon');
+  const pillEl = document.getElementById('weather-current-pill');
+
+  if (bannerEl) {
+    bannerEl.classList.remove(...allWeatherStates);
+    bannerEl.classList.add(info.stateClass);
+    bannerEl.removeAttribute('style');
+  }
+  if (bannerTextEl) {
+    bannerTextEl.textContent = info.label;
+  }
+  if (bannerIconEl) {
+    bannerIconEl.setAttribute('data-lucide', info.icon);
+    bannerIconEl.className = 'w-5 h-5 weather-banner-icon';
+  }
+  if (pillEl) {
+    if (cur.apparent_temperature !== undefined && cur.apparent_temperature !== null) {
+      pillEl.classList.remove('hidden');
+      pillEl.textContent = `Ressenti : ${Math.round(cur.apparent_temperature)}°C`;
+    } else {
+      pillEl.classList.add('hidden');
+    }
+  }
 
   if (tempEl) tempEl.textContent = `${Math.round(cur.temperature_2m)}°C`;
   if (descEl) descEl.textContent = info.label;
@@ -94,7 +128,7 @@ function renderWeatherFromApi(data) {
       return `
         <div class="sub-card p-3 flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <i data-lucide="${wInfo.icon}" class="w-5 h-5 text-sky-500"></i>
+            <i data-lucide="${wInfo.icon}" class="w-5 h-5 forecast-weather-icon ${wInfo.stateClass}"></i>
             <div>
               <div class="font-bold text-xs capitalize">${dayName}</div>
               <div class="text-[11px] text-subtle">${wInfo.label}</div>
