@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Home Dashboard • Agenda, Courses & Todoist</title>
+    <script>
+        (function () {
+            const saved = localStorage.getItem('home_dashboard_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+            const savedUiTheme = localStorage.getItem('home_dashboard_ui_theme') || 'classic';
+            document.documentElement.setAttribute('data-ui-theme', savedUiTheme);
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body class="p-4 md:p-6">
+    <div class="max-w-7xl mx-auto space-y-5">
+
+        <!-- EN-TÊTE -->
+        <header class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <a id="perso-back-btn" href="./index.html" data-details-link
+                    class="theme-pill w-11 h-11 rounded-2xl flex items-center justify-center transition-colors"
+                    title="Retour à l'accueil">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-extrabold">Espace Personnel</h1>
+                    <p class="text-xs text-subtle">Vue calendrier détaillée, liste Bring! et tâches Todoist</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <span id="clock-time" class="text-xl font-extrabold mr-2">--:--</span>
+                <button id="btn-edit-mode" type="button" onclick="toggleDashboardEditMode()"
+                    aria-pressed="false"
+                    class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all duration-200">
+                    <i id="edit-mode-icon" data-lucide="layout-template" class="w-4 h-4 text-sky-500"></i>
+                    <span id="edit-mode-label">Éditer</span>
+                </button>
+                <button id="theme-toggle-btn" onclick="toggleTheme()"
+                    class="theme-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-indigo-500"></i>
+                    <span id="theme-label">Mode Sombre</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- BARRE MODE ÉDITION -->
+        <div id="edit-mode-toolbar"
+            class="hidden glass-card toolbar-card p-4 sm:p-5 border-sky-500/40 transition-all">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-500 shrink-0">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm sm:text-base flex items-center gap-2">
+                            <span>Mode Édition actif</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-500">Auto-sauvegardé</span>
+                        </div>
+                        <p class="text-xs text-subtle">Personnalisez le thème visuel commun à l'ensemble des pages.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="resetDashboardLayout()"
+                        class="theme-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 hover:border-rose-400 cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-500"></i>
+                        <span>Réinitialiser</span>
+                    </button>
+                    <button type="button" onclick="toggleDashboardEditMode(false)"
+                        class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-sky-500 hover:bg-sky-400 flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Terminer</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="hidden mt-4 pt-3.5 border-t border-slate-300/30 dark:border-slate-700/50">
+                <div id="edit-widgets-visibility-bar" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-300/30 dark:border-slate-700/50">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-subtle mb-2.5">
+                    Thème des blocs et fonds
+                </div>
+                <div id="edit-themes-bar" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+        </div>
+
+        <!-- CONTENU PRINCIPAL -->
+        <main class="space-y-5">
+
+            <!-- SECTION 1 : CALENDRIER STYLE OUTLOOK -->
+            <section id="perso-calendar-section" class="glass-card p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl badge-calendar">
+                            <i data-lucide="calendar-days" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-lg sm:text-xl">Agenda • Vue Calendrier</h2>
+                            <p id="perso-cal-subtitle" class="text-xs sm:text-sm text-subtle">Google & iCloud • Synchronisation en cours...</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Filtre source -->
+                        <div class="theme-pill p-1 rounded-xl flex items-center gap-1 text-xs font-bold">
+                            <button type="button" data-cal-source="all" onclick="setPersoCalSource('all')"
+                                class="perso-cal-src-btn px-2.5 py-1 rounded-lg cursor-pointer transition">Tous</button>
+                            <button type="button" data-cal-source="google" onclick="setPersoCalSource('google')"
+                                class="perso-cal-src-btn px-2.5 py-1 rounded-lg cursor-pointer transition">Google</button>
+                            <button type="button" data-cal-source="icloud" onclick="setPersoCalSource('icloud')"
+                                class="perso-cal-src-btn px-2.5 py-1 rounded-lg cursor-pointer transition">iCloud</button>
+                        </div>
+
+                        <!-- Mode d'affichage calendrier -->
+                        <div class="theme-pill p-1 rounded-xl flex items-center gap-1 text-xs font-bold">
+                            <button type="button" data-cal-view="week" onclick="setPersoCalView('week')"
+                                class="perso-cal-view-btn px-3 py-1 rounded-lg cursor-pointer transition">Semaine</button>
+                            <button type="button" data-cal-view="month" onclick="setPersoCalView('month')"
+                                class="perso-cal-view-btn px-3 py-1 rounded-lg cursor-pointer transition">Mois</button>
+                            <button type="button" data-cal-view="agenda" onclick="setPersoCalView('agenda')"
+                                class="perso-cal-view-btn px-3 py-1 rounded-lg cursor-pointer transition">Liste</button>
+                        </div>
+
+                        <!-- Navigation période -->
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="shiftPersoCalPeriod(-1)" title="Période précédente"
+                                class="theme-pill p-2 rounded-xl cursor-pointer hover:opacity-80">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="resetPersoCalPeriod()"
+                                class="theme-pill px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer hover:opacity-80">
+                                Aujourd'hui
+                            </button>
+                            <button type="button" onclick="shiftPersoCalPeriod(1)" title="Période suivante"
+                                class="theme-pill p-2 rounded-xl cursor-pointer hover:opacity-80">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barre de période courante + légende -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <div id="perso-cal-period-label" class="text-sm sm:text-base font-extrabold capitalize"></div>
+                    <div class="flex items-center gap-2 text-[11px] font-bold">
+                        <span class="cal-source-badge cal-source-badge--google px-2.5 py-0.5 rounded-lg">Google</span>
+                        <span class="cal-source-badge cal-source-badge--icloud px-2.5 py-0.5 rounded-lg">iCloud</span>
+                    </div>
+                </div>
+
+                <!-- Grille calendrier + panneau détail événement -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                    <div id="perso-calendar-stage" class="xl:col-span-9 min-w-0"></div>
+                    <aside id="perso-calendar-detail" class="xl:col-span-3 sub-card p-4 space-y-3">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-subtle">
+                            Détail de l'événement
+                        </div>
+                        <div id="perso-cal-detail-content" class="text-xs text-subtle">
+                            Cliquez sur un événement dans le calendrier pour afficher ses détails.
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- SECTION 2 : BRING! & TODOIST CÔTE À CÔTE -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+
+                <!-- COURSES BRING! -->
+                <section id="perso-bring-section" class="glass-card p-5 sm:p-6 flex flex-col gap-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl badge-bring">
+                                <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="font-bold text-lg sm:text-xl truncate">Courses • Bring!</h2>
+                                <p id="perso-bring-subtitle" class="text-xs sm:text-sm text-subtle truncate">Liste de courses</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div id="perso-bring-list-picker"></div>
+                        </div>
+                    </div>
+
+                    <form id="perso-bring-add-form" onsubmit="addBringItemFromForm(event)"
+                        class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                        <input id="bring-new-item-input" type="text" autocomplete="off"
+                            placeholder="Ajouter un article..."
+                            class="sub-card flex-1 min-w-0 px-3.5 py-2.5 text-xs sm:text-sm font-medium bg-transparent focus:outline-none" />
+                        <input id="bring-new-spec-input" type="text" autocomplete="off"
+                            placeholder="Qté / note"
+                            class="sub-card w-24 sm:w-32 px-3 py-2.5 text-xs sm:text-sm font-medium bg-transparent focus:outline-none shrink-0" />
+                        <button id="bring-add-btn" type="submit" title="Ajouter l'article"
+                            class="badge-bring px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer hover:opacity-90 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Ajouter</span>
+                        </button>
+                    </form>
+
+                    <div id="perso-bring-items" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+                </section>
+
+                <!-- TODOIST -->
+                <section id="perso-todo-section" class="glass-card p-5 sm:p-6 flex flex-col gap-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl badge-todo">
+                                <i data-lucide="check-square" class="w-6 h-6"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="font-bold text-lg sm:text-xl truncate">Liste des tâches • Todoist</h2>
+                                <p id="perso-todo-subtitle" class="text-xs sm:text-sm text-subtle truncate">Chargement des tâches...</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <div class="theme-pill p-1 rounded-xl flex items-center gap-1 text-xs font-bold">
+                                <button type="button" data-todo-filter="all" onclick="setPersoTodoFilter('all')"
+                                    class="perso-todo-filter-btn px-2.5 py-1 rounded-lg cursor-pointer transition">Toutes</button>
+                                <button type="button" data-todo-filter="high" onclick="setPersoTodoFilter('high')"
+                                    class="perso-todo-filter-btn px-2.5 py-1 rounded-lg cursor-pointer transition">Important</button>
+                                <button type="button" data-todo-filter="due" onclick="setPersoTodoFilter('due')"
+                                    class="perso-todo-filter-btn px-2.5 py-1 rounded-lg cursor-pointer transition">Échéance</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="perso-todo-add-form" class="flex items-center gap-2">
+                        <input id="perso-todo-add-input" type="text" autocomplete="off"
+                            placeholder="Ajouter une tâche Todoist..."
+                            class="sub-card flex-1 min-w-0 px-3.5 py-2.5 text-xs sm:text-sm font-medium bg-transparent focus:outline-none" />
+                        <button type="submit" title="Ajouter la tâche"
+                            class="badge-todo px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer hover:opacity-90 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Ajouter</span>
+                        </button>
+                    </form>
+
+                    <div id="perso-todo-tasks" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+                </section>
+
+            </div>
+
+        </main>
+
+        <!-- Espace de sécurité pour le dock flottant en bas -->
+        <div class="h-20 sm:h-17 shrink-0 pointer-events-none" aria-hidden="true"></div>
+
+    </div>
+
+    <nav id="macos-dock-container" class="macos-dock-wrapper" aria-label="Navigation principale"></nav>
+
+    <script src="./javascript/state.js"></script>
+    <script src="./javascript/lights.js"></script>
+    <script src="./javascript/music.js"></script>
+    <script src="./javascript/widgets.js"></script>
+    <script src="./javascript/bring.js"></script>
+    <script src="./javascript/calendar.js"></script>
+    <script src="./javascript/todo.js"></script>
+    <script src="./javascript/secondary-theme-edit.js"></script>
+    <script src="./javascript/perso.js"></script>
+    <script src="./javascript/app.js"></script>
+</body>
+
+</html>

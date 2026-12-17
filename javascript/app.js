@@ -59,15 +59,14 @@ function renderMacOSDock() {
     if (!dockContainer) return;
 
     const path = window.location.pathname;
-    const isHome =
-        path.endsWith('index.html') ||
-        path.endsWith('/') ||
-        (!path.includes('lights.html') &&
-            !path.includes('music.html') &&
-            !path.includes('outside.html'));
     const isLights = path.includes('lights.html');
     const isMusic = path.includes('music.html');
     const isOutside = path.includes('outside.html');
+    const isPerso = path.includes('perso.html');
+    const isHome =
+        path.endsWith('index.html') ||
+        path.endsWith('/') ||
+        (!isLights && !isMusic && !isOutside && !isPerso);
 
     let savedApp = 'deezer';
     try {
@@ -96,6 +95,10 @@ function renderMacOSDock() {
 
       <a href="./outside.html" class="dock-item dock-weather ${isOutside ? 'active' : 'theme-pill'}" title="Météo & Transports">
         <i data-lucide="cloud-sun" class="w-6 h-6 dock-icon-weather"></i>
+      </a>
+
+      <a href="./perso.html" class="dock-item ${isPerso ? 'active' : 'theme-pill'}" style="${isPerso ? 'background: var(--badge-calendar-bg); color: var(--badge-calendar-fg);' : 'color: var(--badge-calendar-fg);'}" title="Agenda, Courses & Todoist">
+        <i data-lucide="calendar-check" class="w-6 h-6"></i>
       </a>
     </div>
   `;
