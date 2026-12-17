@@ -171,20 +171,26 @@ GOOGLE_ICS_URLS = _split_urls(os.environ.get("GOOGLE_ICS_URL", ""))
 ICLOUD_ICS_URLS = _split_urls(os.environ.get("ICLOUD_ICS_URL", ""))
 
 
+def _normalize_title(title: str) -> str:
+    cleaned = re.sub(r"\s+", " ", (title or "")).strip().lower()
+    return cleaned
+
+
 def _dedupe_events(events: list) -> list:
-    seen_keys = set()
-    deduped = []
+    seen = set()
+    unique_events = []
+
     for ev in events:
-        dedupe_key = (
-            str(ev.get("title") or "").strip().lower(),
-            str(ev.get("startIso") or "").strip(),
-            str(ev.get("location") or "").strip().lower(),
+        key = (
+            _normalize_title(ev.get("title", "")),
+            ev.get("startIso", ""),
         )
-        if dedupe_key in seen_keys:
+        if key in seen:
             continue
-        seen_keys.add(dedupe_key)
-        deduped.append(ev)
-    return deduped
+        seen.add(key)
+        unique_events.append(ev)
+
+    return unique_events
 
 
 def refresh_calendar_cache() -> dict:
