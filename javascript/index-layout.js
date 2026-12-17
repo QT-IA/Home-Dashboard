@@ -9,7 +9,8 @@
         weather: { label: 'Météo', icon: 'cloud-sun', color: 'text-sky-500' },
         transport: { label: 'Métros', icon: 'train-front', color: 'text-blue-500' },
         velib: { label: "Vélib'", icon: 'bike', color: 'text-emerald-500' },
-        bring: { label: 'Bring!', icon: 'shopping-cart', color: 'text-teal-500' }
+        bring: { label: 'Bring!', icon: 'shopping-cart', color: 'text-teal-500' },
+        timer: { label: 'Minuteur', icon: 'timer', color: 'text-lime-500' }
     };
 
     let isEditMode = false;

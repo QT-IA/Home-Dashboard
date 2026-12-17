@@ -1707,3 +1707,78 @@ html[data-theme="dark"][data-ui-theme="cyber-neon"] {
 [data-details-link]:hover {
   border-color: var(--details-hover-border, currentColor);
 }
+:root {
+  --badge-timer-bg: rgba(132, 204, 22, 0.16);
+  --badge-timer-border: rgba(101, 163, 13, 0.34);
+  --badge-timer-fg: #65a30d;
+}
+
+html[data-theme="dark"] {
+  --badge-timer-bg: rgba(163, 230, 53, 0.16);
+  --badge-timer-border: rgba(163, 230, 53, 0.36);
+  --badge-timer-fg: #a3e635;
+}
+
+html[data-ui-theme="wood-forest"] {
+  --badge-timer-bg: rgba(101, 163, 13, 0.15);
+  --badge-timer-border: rgba(101, 163, 13, 0.35);
+  --badge-timer-fg: #4d7c0f;
+}
+
+html[data-theme="dark"][data-ui-theme="wood-forest"] {
+  --badge-timer-bg: rgba(163, 230, 53, 0.16);
+  --badge-timer-border: rgba(163, 230, 53, 0.36);
+  --badge-timer-fg: #bef264;
+}
+
+html[data-ui-theme="amber-dusk"] {
+  --badge-timer-bg: rgba(132, 204, 22, 0.15);
+  --badge-timer-border: rgba(101, 163, 13, 0.35);
+  --badge-timer-fg: #65a30d;
+}
+
+html[data-theme="dark"][data-ui-theme="amber-dusk"] {
+  --badge-timer-bg: rgba(163, 230, 53, 0.16);
+  --badge-timer-border: rgba(163, 230, 53, 0.36);
+  --badge-timer-fg: #a3e635;
+}
+
+html[data-ui-theme="cyber-neon"] {
+  --badge-timer-bg: rgba(132, 204, 22, 0.16);
+  --badge-timer-border: rgba(101, 163, 13, 0.38);
+  --badge-timer-fg: #4d7c0f;
+}
+
+html[data-theme="dark"][data-ui-theme="cyber-neon"] {
+  --badge-timer-bg: rgba(163, 230, 53, 0.18);
+  --badge-timer-border: rgba(163, 230, 53, 0.42);
+  --badge-timer-fg: #a3e635;
+}
+
+.badge-timer {
+  background: var(--badge-timer-bg);
+  border: 1px solid var(--badge-timer-border);
+  color: var(--badge-timer-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@keyframes timer-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(132, 204, 22, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(132, 204, 22, 0);
+  }
+}
+
+.timer-finished {
+  animation: timer-pulse 1.2s ease-in-out infinite;
+  border-color: var(--badge-timer-fg) !important;
+}
+
+.timer-slider {
+  accent-color: var(--badge-timer-fg);
+}

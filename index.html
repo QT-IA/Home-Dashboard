@@ -510,6 +510,130 @@
                 </section>
             </div>
 
+            <!-- LIGNE : MINUTEUR -->
+            <div class="dashboard-row grid grid-cols-1 lg:grid-cols-2 gap-6" data-row-id="row-timer">
+                <section id="timer" data-widget-id="timer" data-view-mode="sub"
+                    class="glass-card p-6 sm:p-7 flex flex-col justify-between gap-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl badge-timer flex items-center justify-center shrink-0">
+                                <i data-lucide="timer" class="w-6 h-6"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="font-bold text-lg sm:text-xl truncate">Minuteur</h2>
+                                <p id="timer-subtitle" class="text-xs sm:text-sm text-subtle truncate">Prêt à démarrer</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button id="timer-sound-toggle" type="button" onclick="toggleTimerSound()"
+                                title="Activer / couper le son de fin"
+                                class="theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                <i id="timer-sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" data-toggle-size="timer" title="Réduire en sous-bloc / Agrandir en bloc"
+                                class="theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Affichage circulaire + temps restant -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-5 my-auto">
+                        <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor"
+                                    stroke-width="8" class="opacity-15"></circle>
+                                <circle id="timer-progress-ring" cx="60" cy="60" r="52" fill="none"
+                                    stroke="var(--badge-timer-fg, #0ea5e9)" stroke-width="8"
+                                    stroke-linecap="round"
+                                    stroke-dasharray="326.73"
+                                    stroke-dashoffset="0"
+                                    class="transition-[stroke-dashoffset] duration-300 ease-linear"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="timer-display" class="text-2xl font-extrabold tracking-tight tabular-nums">05:00</span>
+                                <span id="timer-state-label" class="text-[10px] font-bold uppercase tracking-wider text-subtle">Prêt</span>
+                            </div>
+                        </div>
+
+                        <!-- Réglage tactile Minutes / Secondes (sans préréglages) -->
+                        <div class="flex-1 w-full space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- Minutes -->
+                                <div class="sub-card p-3 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-subtle">Minutes</span>
+                                        <span id="timer-min-readout" class="text-xs font-extrabold tabular-nums">05 min</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <button type="button" onclick="stepTimerUnit('min', -1)"
+                                            class="theme-pill w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition shrink-0"
+                                            aria-label="Diminuer les minutes">
+                                            <i data-lucide="minus" class="w-4 h-4"></i>
+                                        </button>
+                                        <input id="timer-input-min" type="number" inputmode="numeric" min="0" max="99" value="5"
+                                            onchange="applyCustomTimerInputs()"
+                                            class="w-14 text-center text-lg font-extrabold bg-transparent focus:outline-none tabular-nums"
+                                            aria-label="Minutes" />
+                                        <button type="button" onclick="stepTimerUnit('min', 1)"
+                                            class="theme-pill w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition shrink-0"
+                                            aria-label="Augmenter les minutes">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                    <input id="timer-slider-min" type="range" min="0" max="60" step="1" value="5"
+                                        oninput="syncSliderToInputs('min', this.value)"
+                                        class="w-full timer-slider cursor-pointer touch-pan-y"
+                                        aria-label="Curseur minutes" />
+                                </div>
+
+                                <!-- Secondes -->
+                                <div class="sub-card p-3 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-subtle">Secondes</span>
+                                        <span id="timer-sec-readout" class="text-xs font-extrabold tabular-nums">00 s</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <button type="button" onclick="stepTimerUnit('sec', -1)"
+                                            class="theme-pill w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition shrink-0"
+                                            aria-label="Diminuer les secondes">
+                                            <i data-lucide="minus" class="w-4 h-4"></i>
+                                        </button>
+                                        <input id="timer-input-sec" type="number" inputmode="numeric" min="0" max="59" value="0"
+                                            onchange="applyCustomTimerInputs()"
+                                            class="w-14 text-center text-lg font-extrabold bg-transparent focus:outline-none tabular-nums"
+                                            aria-label="Secondes" />
+                                        <button type="button" onclick="stepTimerUnit('sec', 1)"
+                                            class="theme-pill w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition shrink-0"
+                                            aria-label="Augmenter les secondes">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                    <input id="timer-slider-sec" type="range" min="0" max="59" step="1" value="0"
+                                        oninput="syncSliderToInputs('sec', this.value)"
+                                        class="w-full timer-slider cursor-pointer touch-pan-y"
+                                        aria-label="Curseur secondes" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contrôles principaux -->
+                    <div class="flex items-center gap-2.5 pt-2 border-t border-slate-300/30 dark:border-slate-700/50">
+                        <button id="timer-start-btn" type="button" onclick="toggleTimerStartPause()"
+                            class="badge-timer flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer hover:opacity-90 transition">
+                            <i id="timer-start-icon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+                            <span id="timer-start-label">Démarrer</span>
+                        </button>
+                        <button type="button" onclick="resetTimer()"
+                            class="theme-pill px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-80 transition">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
         </main>
 
         <!-- Espace de sécurité pour le dock flottant en bas -->
@@ -528,6 +652,7 @@
     <script src="./javascript/bring.js"></script>
     <script src="./javascript/calendar.js"></script>
     <script src="./javascript/todo.js"></script>
+    <script src="./javascript/timer.js"></script>
     <script src="./javascript/app.js"></script>
 </body>
 
