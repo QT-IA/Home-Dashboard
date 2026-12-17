@@ -28,8 +28,6 @@ def _load_dotenv() -> None:
 
 _load_dotenv()
 
-ICLOUD_ICS_URL = os.environ.get("ICLOUD_ICS_URL", "").strip()
-GOOGLE_ICS_URL = os.environ.get("GOOGLE_ICS_URL", "").strip()
 REFRESH_INTERVAL_SEC = 60
 
 _cache_lock = threading.Lock()
@@ -139,7 +137,8 @@ def _fetch_ics_events(url: str, source_name: str) -> list:
         if compare_ref < now:
             continue
 
-        event_id = uid or f"{source_name}-{calendar_label}-{summary}-{start_dt.isoformat()}"
+        base_uid = uid or f"{summary}-{start_dt.isoformat()}"
+        event_id = f"{source_name}-{calendar_label}-{base_uid}-{start_dt.isoformat()}"
         events.append({
             "id": event_id,
             "title": summary,
@@ -153,15 +152,40 @@ def _fetch_ics_events(url: str, source_name: str) -> list:
 
     return events
 
+
 def _split_urls(raw_env: str) -> list:
     if not raw_env:
         return []
     parts = re.split(r"[,\n]+", raw_env)
-    return [u.strip() for u in parts if u.strip()]
+    seen = set()
+    unique_urls = []
+    for u in parts:
+        cleaned = u.strip()
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            unique_urls.append(cleaned)
+    return unique_urls
 
 
 GOOGLE_ICS_URLS = _split_urls(os.environ.get("GOOGLE_ICS_URL", ""))
 ICLOUD_ICS_URLS = _split_urls(os.environ.get("ICLOUD_ICS_URL", ""))
+
+
+def _dedupe_events(events: list) -> list:
+    seen_keys = set()
+    deduped = []
+    for ev in events:
+        dedupe_key = (
+            str(ev.get("title") or "").strip().lower(),
+            str(ev.get("startIso") or "").strip(),
+            str(ev.get("location") or "").strip().lower(),
+        )
+        if dedupe_key in seen_keys:
+            continue
+        seen_keys.add(dedupe_key)
+        deduped.append(ev)
+    return deduped
+
 
 def refresh_calendar_cache() -> dict:
     global _cached_events, _last_updated
@@ -178,6 +202,7 @@ def refresh_calendar_cache() -> dict:
         except Exception as exc:
             print(f"[ERREUR calendrier {src} ({url[:45]}...)]:", exc)
 
+    combined = _dedupe_events(combined)
     combined.sort(key=lambda e: e["_sortTs"])
     clean_events = [
         {k: v for k, v in item.items() if k != "_sortTs"}
@@ -193,6 +218,7 @@ def refresh_calendar_cache() -> dict:
             "events": list(_cached_events),
         }
     return payload
+
 
 def _background_loop() -> None:
     while True:

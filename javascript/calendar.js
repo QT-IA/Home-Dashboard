@@ -90,29 +90,28 @@ function renderCalendarWidget() {
 
   listEl.querySelectorAll('[data-calendar-loading], [data-calendar-empty]').forEach((el) => el.remove());
 
-  const existingById = new Map();
+  const existingByKey = new Map();
   Array.from(listEl.children).forEach((el) => {
-    if (el.dataset.eventId) {
-      existingById.set(el.dataset.eventId, el);
+    if (el.dataset.renderKey) {
+      existingByKey.set(el.dataset.renderKey, el);
     } else {
       el.remove();
     }
   });
 
-  const desiredIds = new Set(visibleEvents.map((e) => String(e.id)));
-  existingById.forEach((node, id) => {
-    if (!desiredIds.has(id)) node.remove();
+  const desiredKeys = new Set(visibleEvents.map((e, idx) => `${idx}:${String(e.id)}`));
+  existingByKey.forEach((node, key) => {
+    if (!desiredKeys.has(key)) node.remove();
   });
 
   visibleEvents.forEach((ev, idx) => {
-    const id = String(ev.id);
+    const renderKey = `${idx}:${String(ev.id)}`;
     const sig = _eventSignature(ev);
-    let node = existingById.get(id);
+    let node = existingByKey.get(renderKey);
 
-    if (!node) {
+    if (!node || node.dataset.eventSig !== sig) {
       node = _buildEventCardNode(ev);
-    } else if (node.dataset.eventSig !== sig) {
-      node = _buildEventCardNode(ev);
+      node.dataset.renderKey = renderKey;
     }
 
     const currentAtIdx = listEl.children[idx] || null;
