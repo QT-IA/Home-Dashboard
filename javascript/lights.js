@@ -219,6 +219,9 @@ function renderLightsOverview() {
   const groupOn = kg.countOn > 0;
   const sliderValue = kg.countOn > 0 ? kg.avgBrightness : (group.bulbs[0]?.brightness ?? 50);
 
+  const lightsSection = document.querySelector('[data-widget-id="lights"]');
+  const isCompactLights = lightsSection?.getAttribute('data-view-mode') === 'sub';
+
   container.innerHTML = `
     <!-- Carte VARMBLIXT -->
     <div style="${varmStyle}" class="sub-card p-4 sm:p-5 flex flex-col justify-between gap-4 ${dashboardState.rainAlert ? 'rain-alert-pulse border-sky-500' : ''}">
@@ -266,15 +269,15 @@ function renderLightsOverview() {
     <!-- Carte Luminaire 3× KAJPLATS -->
     <div style="${kg.cardStyle}" class="sub-card p-4 sm:p-5 flex flex-col justify-between gap-4">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
           <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition"
                style="background:${kg.badgeBg}; border-color:${groupOn ? kg.statusColor : 'rgba(148,163,184,0.35)'}; color:${kg.badgeColor};">
             <i data-lucide="lamp-ceiling" class="w-6 h-6"></i>
           </div>
-          <div class="truncate">
-            <div class="font-extrabold text-base truncate">3× KAJPLATS</div>
-            <div class="text-xs font-semibold" style="color:${kg.statusColor}">
-              ${kg.countOn}/3 allumées • ${kg.avgBrightness}%
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm sm:text-base truncate">3× KAJPLATS</div>
+            <div class="text-xs font-semibold truncate" style="color:${kg.statusColor}">
+              ${kg.countOn}/3 • ${kg.avgBrightness}%
             </div>
           </div>
         </div>
@@ -283,18 +286,20 @@ function renderLightsOverview() {
         </button>
       </div>
 
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
         ${group.bulbs.map(b => {
           const bVis = getLightColorVisual(b.color, b.on, isLightMode);
           const isPaleSwatch = ['#ffffff', '#fff3d6', '#fef3c7', '#e0f2fe', '#bae6fd'].includes(String(b.color || '').toLowerCase());
           const dotBorder = isLightMode && isPaleSwatch ? '#64748b' : 'rgba(15, 23, 42, 0.2)';
           return `
             <button onclick="toggleSingleKajplats(${b.id})"
-                    class="py-2 px-2 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${b.on ? '' : 'opacity-50'}"
+                    class="py-2 px-1.5 sm:px-2 rounded-xl border text-[11px] sm:text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 min-w-0 leading-tight ${b.on ? '' : 'opacity-50'}"
                     style="${b.on ? `background:${bVis.bg}; border-color:${bVis.border}; color:${bVis.textColor};` : 'border-color: rgba(148,163,184,0.35);'}">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${b.color}; border: 1px solid ${dotBorder};"></span>
-              <span>Spot ${b.id}</span>
-              <span class="opacity-75 text-[11px]">${b.brightness}%</span>
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${b.color}; border: 1px solid ${dotBorder};"></span>
+              ${isCompactLights
+                ? `<span class="tabular-nums whitespace-nowrap text-[10px]">${b.id}•<span class="text-[9px] opacity-80">${b.brightness}%</span></span>`
+                : `<span class="truncate">Spot ${b.id}</span><span class="opacity-75 text-[10px] tabular-nums shrink-0">${b.brightness}%</span>`
+              }
             </button>
           `;
         }).join('')}

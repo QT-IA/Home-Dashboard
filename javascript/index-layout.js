@@ -290,6 +290,10 @@
                     tabBtn.classList.toggle('py-2', !isSub);
                 });
             }
+
+            if (w.dataset.widgetId === 'lights' && typeof window.renderLightsOverview === 'function') {
+                window.renderLightsOverview();
+            }   
         });
 
         renderEditVisibilityBar();
