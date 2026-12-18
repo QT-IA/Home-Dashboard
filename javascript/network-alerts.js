@@ -158,7 +158,7 @@
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button type="button" id="wifi-qr-config-toggle" class="theme-pill px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer">
-                            Config
+                            Configuration
                         </button>
                         <button type="button" id="wifi-qr-close" class="theme-pill p-1.5 rounded-xl cursor-pointer" aria-label="Fermer">
                             <i data-lucide="x" class="w-4 h-4"></i>
@@ -203,7 +203,7 @@
         toggleBtn.addEventListener('click', () => {
             const editing = form.classList.toggle('hidden') === false;
             qrView.classList.toggle('hidden', editing);
-            toggleBtn.textContent = editing ? 'QR' : 'Config';
+            toggleBtn.textContent = editing ? 'QR' : 'Configuration';
         });
 
         modal.addEventListener('click', (e) => {

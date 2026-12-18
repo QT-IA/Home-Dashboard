@@ -14,6 +14,7 @@ API_SCRIPTS=(
     "$PROJECT_DIR/python/bring!_api.py"
     "$PROJECT_DIR/python/calendar_api.py"
     "$PROJECT_DIR/python/todo_api.py"
+    "$PROJECT_DIR/python/tv_bridge.py"
 )
 
 PIDS=()
@@ -53,6 +54,13 @@ cd "$PROJECT_DIR" || {
     read -r -p "Appuie sur Entrée pour quitter..."
     exit 1
 }
+
+if [ -f "$PROJECT_DIR/.env" ]; then
+    set -a
+    # shellcheck disable=SC1091
+    source "$PROJECT_DIR/.env"
+    set +a
+fi
 
 echo "=== Démarrage des APIs Python ==="
 for script in "${API_SCRIPTS[@]}"; do

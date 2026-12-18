@@ -2010,3 +2010,47 @@ html[data-theme="dark"] .edit-theme-chip.is-active {
   border-color: var(--todo-badge-border);
   color: var(--todo-badge-fg);
 }
+
+:root {
+  --badge-tv-bg: rgba(14, 165, 233, 0.15);
+  --badge-tv-border: rgba(14, 165, 233, 0.34);
+  --badge-tv-fg: var(--edit-accent, #0284c7);
+}
+
+.badge-tv {
+  background: var(--badge-tv-bg);
+  border: 1px solid var(--badge-tv-border);
+  color: var(--badge-tv-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.edit-widget-icon--tv {
+  color: var(--badge-tv-fg) !important;
+}
+
+.tv-app-btn {
+  border-color: color-mix(in srgb, var(--tv-app-accent) 32%, var(--card-border));
+}
+
+.tv-app-btn:hover,
+.tv-app-btn.is-launching {
+  border-color: var(--edit-accent);
+  box-shadow: 0 0 0 2px var(--edit-accent-soft);
+}
+
+.tv-app-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--tv-app-accent), color-mix(in srgb, var(--tv-app-accent) 65%, #0f172a));
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--tv-app-accent) 70%, transparent);
+}

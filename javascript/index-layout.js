@@ -12,7 +12,8 @@
         bring: { label: 'Bring!', icon: 'shopping-cart', color: 'text-teal-500' },
         calendar: { label: 'Agenda', icon: 'calendar', color: 'text-indigo-500' },
         todo: { label: 'Todoist', icon: 'check-square', color: 'text-blue-600' },
-        timer: { label: 'Minuteur', icon: 'timer', color: 'text-lime-500' }
+        timer: { label: 'Minuteur', icon: 'timer', color: 'text-lime-500' },
+        tv: { label: 'Télé TCL', icon: 'tv', color: 'text-sky-500' }
     };
 
     let isEditMode = false;
