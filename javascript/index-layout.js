@@ -525,7 +525,11 @@
         const toolbar = document.getElementById('edit-mode-toolbar');
 
         if (btn) btn.setAttribute('aria-pressed', isEditMode ? 'true' : 'false');
-        if (label) label.textContent = isEditMode ? 'Terminer' : 'Éditer';
+        if (btn) {
+            btn.setAttribute('aria-pressed', isEditMode ? 'true' : 'false');
+            btn.classList.toggle('hidden', isEditMode);
+        }
+        if (label) label.textContent = 'Éditer';
         if (icon) icon.setAttribute('data-lucide', isEditMode ? 'check' : 'layout-template');
         if (toolbar) toolbar.classList.toggle('hidden', !isEditMode);
 
