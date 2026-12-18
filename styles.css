@@ -1984,3 +1984,8 @@ html[data-theme="dark"] .edit-theme-chip.is-active {
 .edit-widget-pill.is-visible .edit-widget-eye {
   color: var(--edit-accent);
 }
+
+.clock-seconds {
+  color: var(--edit-accent, var(--badge-home-fg));
+  transition: color 0.2s ease;
+}
