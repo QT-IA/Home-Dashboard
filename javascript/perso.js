@@ -28,6 +28,7 @@
     let _todoPerso = [];
     let _todoError = '';
     let _persoTodoFilter = 'all'; // 'all' | 'high' | 'due'
+    let _editingTodoId = '';
 
     function _startOfDay(d) {
         const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -653,11 +654,8 @@
 
         const tasks = _getFilteredTodo();
         if (subEl) {
-            if (_todoError && !_todoPerso.length) {
-                subEl.textContent = _todoError;
-            } else {
-                subEl.textContent = tasks.length ? `${tasks.length} tâche(s)` : 'Aucune tâche';
-            }
+            if (_todoError && !_todoPerso.length) subEl.textContent = _todoError;
+            else subEl.textContent = tasks.length ? `${tasks.length} tâche(s)` : 'Aucune tâche';
         }
 
         if (!tasks.length) {
@@ -668,11 +666,22 @@
         containerEl.innerHTML = tasks.map((t) => {
             const id = _escapeHtml(String(t.id));
             const title = _escapeHtml(String(t.title || t.content || 'Tâche'));
+            const dueDate = _escapeHtml(String(t.dueDate || ''));
             const due = _escapeHtml(String(t.dueLabel || t.due?.string || t.due?.date || ''));
             const isHigh = t.importance === 'high' || t.priority >= 4;
 
+            if (_editingTodoId === String(t.id)) {
+                return `
+                    <form onsubmit="savePersoTodoEdit(event, '${id}')" class="sub-card w-full px-3 py-2 flex flex-wrap items-center gap-2">
+                        <input id="perso-todo-edit-title" type="text" value="${title}" class="theme-pill flex-1 min-w-[120px] px-2.5 py-1.5 rounded-lg text-xs font-bold outline-none" />
+                        <button type="submit" class="badge-todo px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">OK</button>
+                        <button type="button" onclick="cancelPersoTodoEdit(event)" class="theme-pill px-2 py-1.5 rounded-lg text-xs font-bold cursor-pointer">✕</button>
+                    </form>
+                `;
+            }
+
             return `
-                <div onclick="completePersoTodo('${id}')" class="sub-card w-full px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer group hover:opacity-95 transition">
+                <div onclick="completePersoTodo('${id}')" class="sub-card w-full px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer group hover:opacity-95 transition">
                     <div class="flex items-center gap-3 min-w-0 flex-1">
                         <span class="badge-todo w-6 h-6 rounded-lg flex items-center justify-center shrink-0">
                             <span class="w-2.5 h-2.5 rounded-sm opacity-0 group-hover:opacity-75 transition-opacity" style="background-color: currentColor;"></span>
@@ -682,11 +691,90 @@
                             ${due ? `<div class="text-xs text-subtle truncate">${due}</div>` : ''}
                         </div>
                     </div>
-                    ${isHigh ? `<span class="badge-todo px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0">Important</span>` : ''}
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${isHigh ? `<span class="badge-todo px-2 py-0.5 rounded-lg text-[11px] font-bold shrink-0">Important</span>` : ''}
+                        <button type="button" onclick="togglePersoTodoImportance(event, '${id}', ${isHigh})"
+                            title="${isHigh ? 'Retirer l’importance' : 'Marquer comme important'}"
+                            class="todo-action-btn ${isHigh ? 'is-active' : ''}">
+                            <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" onclick="openPersoTodoDatePicker(event, '${id}')"
+                            title="${dueDate ? `Échéance : ${dueDate}` : 'Définir une échéance'}"
+                            class="todo-action-btn ${dueDate ? 'is-active' : ''}">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <input id="perso-todo-date-${id}" type="date" value="${dueDate}" class="sr-only"
+                            onchange="savePersoTodoDue(event, '${id}', this.value)" />
+                        ${dueDate ? `
+                        <button type="button" onclick="clearPersoTodoDue(event, '${id}')"
+                            title="Supprimer l’échéance"
+                            class="todo-action-btn">✕</button>` : ''}
+                        <button type="button" onclick="startPersoTodoEdit(event, '${id}')"
+                            title="Modifier la tâche"
+                            class="todo-action-btn">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
                 </div>
             `;
         }).join('');
+
+        _refreshLucide();
     }
+
+    async function _patchPersoTodo(taskId, patch) {
+        try {
+            await fetch(`${PERSO_TODO_URL}/${encodeURIComponent(taskId)}/update`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(patch)
+            });
+            await window.fetchLiveTodo();
+        } catch (_) { }
+    }
+
+    window.startPersoTodoEdit = function (event, id) {
+        if (event) event.stopPropagation();
+        _editingTodoId = String(id);
+        renderPersoTodo();
+    };
+
+    window.cancelPersoTodoEdit = function (event) {
+        if (event) event.stopPropagation();
+        _editingTodoId = '';
+        renderPersoTodo();
+    };
+
+    window.savePersoTodoEdit = async function (event, id) {
+        if (event) { event.preventDefault(); event.stopPropagation(); }
+        const nextTitle = (document.getElementById('perso-todo-edit-title')?.value || '').trim();
+        if (!nextTitle) return;
+        _editingTodoId = '';
+        await _patchPersoTodo(id, { title: nextTitle });
+    };
+
+    window.togglePersoTodoImportance = function (event, id, isCurrentlyHigh) {
+        if (event) event.stopPropagation();
+        _patchPersoTodo(id, { importance: isCurrentlyHigh ? 'normal' : 'high' });
+    };
+
+    window.openPersoTodoDatePicker = function (event, id) {
+        if (event) event.stopPropagation();
+        const input = document.getElementById(`perso-todo-date-${id}`);
+        if (!input) return;
+        if (typeof input.showPicker === 'function') input.showPicker();
+        else input.click();
+    };
+
+    window.savePersoTodoDue = function (event, id, value) {
+        if (event) event.stopPropagation();
+        _patchPersoTodo(id, { dueDate: value || '' });
+    };
+
+    window.clearPersoTodoDue = function (event, id) {
+        if (event) event.stopPropagation();
+        _patchPersoTodo(id, { dueDate: '' });
+    };
 
     window.setPersoTodoFilter = function (filter) {
         if (!['all', 'high', 'due'].includes(filter)) return;

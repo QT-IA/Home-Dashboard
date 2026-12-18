@@ -91,8 +91,10 @@ def _fetch_all_open_tasks() -> list[dict]:
             "id": str(item.get("id")),
             "title": item.get("content") or "Tâche",
             "listName": list_name,
+            "dueDate": due_date,  # "YYYY-MM-DD" ou ""
             "dueLabel": f"Échéance {due_date}" if due_date else "",
             "dueSort": due_date or "9999-12-31",
+            "priority": item.get("priority") or 1,
             "importance": _map_importance(item.get("priority")),
         })
 
@@ -187,6 +189,43 @@ class TodoHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": True, "id": task_id}, status=200)
                 return
 
+            if parsed.path.startswith("/api/todo/") and parsed.path.endswith("/update"):
+                parts = [p for p in parsed.path.split("/") if p]
+                # Attendu: ["api", "todo", "<task_id>", "update"]
+                if len(parts) != 4:
+                    self._send_json({"error": "Chemin invalide"}, status=400)
+                    return
+                task_id = parts[2]
+                body = self._read_json_body()
+                payload: dict = {}
+
+                if "title" in body or "content" in body:
+                    clean_title = str(body.get("title") or body.get("content") or "").strip()
+                    if clean_title:
+                        payload["content"] = clean_title
+
+                if "priority" in body:
+                    prio = int(body["priority"])
+                    if prio in (1, 2, 3, 4):
+                        payload["priority"] = prio
+                elif "importance" in body:
+                    payload["priority"] = 4 if body["importance"] == "high" else 1
+
+                if "dueDate" in body:
+                    due_val = str(body["dueDate"] or "").strip()
+                    if due_val:
+                        payload["due_date"] = due_val
+                    else:
+                        payload["due_string"] = "no date"
+
+                if not payload:
+                    self._send_json({"error": "Aucun champ à mettre à jour"}, status=400)
+                    return
+
+                updated = _todoist_request("POST", f"/tasks/{task_id}", payload)
+                self._send_json({"ok": True, "task": updated}, status=200)
+                return
+            
             self._send_json({"error": "Not found"}, status=404)
         except HTTPError as exc:
             detail = ""
