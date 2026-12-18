@@ -167,6 +167,7 @@
         const startLabel = document.getElementById('timer-start-label');
         const soundIcon = document.getElementById('timer-sound-icon');
         const sectionEl = document.getElementById('timer');
+        const soundBtn = document.getElementById('timer-sound-toggle');
 
         if (displayEl) displayEl.textContent = _formatTime(_remainingSeconds);
 
@@ -192,6 +193,10 @@
             startLabel.textContent = _running
                 ? 'Pause'
                 : (!canStart ? 'Durée à 00:00' : (_remainingSeconds === 0 ? 'Relancer' : 'Démarrer'));
+        }
+
+        if (soundBtn) {
+            soundBtn.setAttribute('aria-pressed', String(_soundEnabled));
         }
 
         if (soundIcon) soundIcon.setAttribute('data-lucide', _soundEnabled ? 'volume-2' : 'volume-x');

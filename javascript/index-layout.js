@@ -10,6 +10,8 @@
         transport: { label: 'Métros', icon: 'train-front', color: 'text-blue-500' },
         velib: { label: "Vélib'", icon: 'bike', color: 'text-emerald-500' },
         bring: { label: 'Bring!', icon: 'shopping-cart', color: 'text-teal-500' },
+        calendar: { label: 'Agenda', icon: 'calendar', color: 'text-indigo-500' },
+        todo: { label: 'Todoist', icon: 'check-square', color: 'text-blue-600' },
         timer: { label: 'Minuteur', icon: 'timer', color: 'text-lime-500' }
     };
 
@@ -200,10 +202,10 @@
                 return `
                     <button type="button" onclick="toggleWidgetVisibility('${id}')"
                         class="edit-widget-pill ${isVisible ? 'is-visible' : 'is-hidden'}">
-                        <i data-lucide="${isVisible ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5 ${
-                            isVisible ? 'text-sky-400' : 'opacity-70'
+                        <i data-lucide="${isVisible ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5 edit-widget-eye ${
+                            isVisible ? '' : 'opacity-70'
                         }"></i>
-                        <i data-lucide="${meta.icon}" class="w-3.5 h-3.5 ${meta.color}"></i>
+                        <i data-lucide="${meta.icon}" class="w-3.5 h-3.5 edit-widget-icon--${id}"></i>
                         <span>${meta.label}</span>
                         ${
                             isVisible

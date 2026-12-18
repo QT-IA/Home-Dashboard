@@ -3,12 +3,13 @@ import os
 import re
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_FILE = os.path.join(BASE_DIR, ".env")
+DEFAULT_ALERT_MINUTES_BEFORE = 5.0
 
 
 def _load_dotenv() -> None:
@@ -133,8 +134,21 @@ def _fetch_ics_events(url: str, source_name: str) -> list:
             continue
         end_dt, _ = _parse_ics_dt(dtend_raw) if dtend_raw else (None, False)
 
+        alarms = []
+        if not all_day and start_dt:
+            alert_dt = start_dt - timedelta(minutes=DEFAULT_ALERT_MINUTES_BEFORE)
+            alarms = [{
+                "minutesBefore": DEFAULT_ALERT_MINUTES_BEFORE,
+                "alertAtIso": alert_dt.isoformat(),
+                "_alertTs": alert_dt.timestamp(),
+            }]
+
+        next_alarm = alarms[0] if alarms else None
+
         compare_ref = end_dt or start_dt
-        if compare_ref < now:
+        alarm_ref_ts = next_alarm["_alertTs"] if next_alarm else compare_ref.timestamp()
+        # Garde l'événement si sa fin est dans le futur OU si son alerte vient de passer (< 120s)
+        if compare_ref < now and (now.timestamp() - alarm_ref_ts) > 120:
             continue
 
         base_uid = uid or f"{summary}-{start_dt.isoformat()}"
@@ -147,6 +161,12 @@ def _fetch_ics_events(url: str, source_name: str) -> list:
             "calendarName": calendar_label,
             "startIso": start_dt.isoformat(),
             "timeLabel": _format_time_label(start_dt, end_dt, all_day),
+            "alertAtIso": next_alarm["alertAtIso"] if next_alarm else None,
+            "alarmMinutesBefore": next_alarm["minutesBefore"] if next_alarm else None,
+            "alarms": [
+                {"minutesBefore": a["minutesBefore"], "alertAtIso": a["alertAtIso"]}
+                for a in alarms
+            ],
             "_sortTs": start_dt.timestamp(),
         })
 

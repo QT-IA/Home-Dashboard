@@ -11,7 +11,7 @@ try {
 } catch (_) {}
 
 function _eventSignature(ev) {
-  return `${ev.title || ''}|${ev.timeLabel || ''}|${ev.location || ''}|${ev.source || ''}|${ev.calendarName || ''}`;
+  return `${ev.title || ''}|${ev.timeLabel || ''}|${ev.location || ''}|${ev.source || ''}|${ev.calendarName || ''}|${ev.alertAtIso || ''}`;
 }
 
 function _buildEventCardNode(ev) {
@@ -163,9 +163,200 @@ function _observeCalendarSizeChanges() {
   observer.observe(sectionEl, { attributes: true, attributeFilter: ['data-view-mode'] });
 }
 
+const CALENDAR_ALERT_CHECK_MS = 15000;
+const CALENDAR_FIRED_ALERTS_KEY = 'home_dashboard_fired_calendar_alerts';
+const _firedAlertKeys = new Set();
+let _audioCtx = null;
+
+try {
+  const savedFired = JSON.parse(localStorage.getItem(CALENDAR_FIRED_ALERTS_KEY) || '[]');
+  if (Array.isArray(savedFired)) {
+    savedFired.slice(-200).forEach((k) => _firedAlertKeys.add(String(k)));
+  }
+} catch (_) {}
+
+function _persistFiredAlert(key) {
+  _firedAlertKeys.add(key);
+  try {
+    localStorage.setItem(
+      CALENDAR_FIRED_ALERTS_KEY,
+      JSON.stringify(Array.from(_firedAlertKeys).slice(-200))
+    );
+  } catch (_) {}
+}
+
+function _playCalendarChime() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!_audioCtx) _audioCtx = new AudioContextClass();
+    if (_audioCtx.state === 'suspended') {
+      _audioCtx.resume().catch(() => {});
+    }
+
+    const compressor = _audioCtx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-12, _audioCtx.currentTime);
+    compressor.ratio.setValueAtTime(6, _audioCtx.currentTime);
+    compressor.connect(_audioCtx.destination);
+
+    // Nouvelle mélodie un peu plus longue (~2,2 s) : montée puis double impulsion finale
+    const sequence = [
+      { freq: 659.25, start: 0.00, dur: 0.22 }, // E5
+      { freq: 783.99, start: 0.25, dur: 0.22 }, // G5
+      { freq: 1046.50, start: 0.50, dur: 0.28 }, // C6
+      { freq: 1318.51, start: 0.82, dur: 0.34 }, // E6
+      { freq: 1046.50, start: 1.24, dur: 0.22 }, // C6
+      { freq: 1318.51, start: 1.50, dur: 0.22 }, // E6
+      { freq: 1567.98, start: 1.76, dur: 0.42 }, // G6 (finale tenue)
+    ];
+
+    const now = _audioCtx.currentTime;
+
+    sequence.forEach((step) => {
+      const osc = _audioCtx.createOscillator();
+      const gain = _audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(step.freq, now + step.start);
+
+      gain.gain.setValueAtTime(0.001, now + step.start);
+      gain.gain.exponentialRampToValueAtTime(1.0, now + step.start + 0.02);
+      gain.gain.setValueAtTime(0.95, now + step.start + Math.max(0.03, step.dur - 0.05));
+      gain.gain.exponentialRampToValueAtTime(0.001, now + step.start + step.dur);
+
+      osc.connect(gain);
+      gain.connect(compressor);
+      osc.start(now + step.start);
+      osc.stop(now + step.start + step.dur + 0.02);
+    });
+  } catch (_) {}
+}
+
+function _unlockCalendarAudio() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!_audioCtx) _audioCtx = new AudioContextClass();
+    if (_audioCtx.state === 'suspended') {
+      _audioCtx.resume().catch(() => {});
+    }
+  } catch (_) {}
+}
+
+function _showCalendarAlertBanner(ev, minsBefore) {
+  if (!document.body) return;
+  const existing = document.getElementById('calendar-live-alert-banner');
+  if (existing) existing.remove();
+
+  const banner = document.createElement('div');
+  banner.id = 'calendar-live-alert-banner';
+  banner.className = 'calendar-alert-banner';
+
+  const labelMins = minsBefore != null ? `dans ${Math.round(minsBefore)} min` : 'bientôt';
+  banner.innerHTML = `
+    <div class="calendar-alert-banner__icon">
+      <i data-lucide="bell-ring" style="width:16px;height:16px;"></i>
+    </div>
+    <div style="min-width:0;flex:1;">
+      <div class="calendar-alert-banner__eyebrow">Rappel • ${labelMins}</div>
+      <div class="calendar-alert-banner__title">${ev.title || 'Événement'}</div>
+    </div>
+    <button type="button" class="calendar-alert-banner__close" aria-label="Fermer">✕</button>
+  `;
+
+  banner.querySelector('button')?.addEventListener('click', () => banner.remove());
+  document.body.appendChild(banner);
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+  setTimeout(() => banner.remove(), 15000);
+}
+
+function checkCalendarAlerts() {
+  const nowMs = Date.now();
+  const graceWindowMs = 180000; // Déclenche si l'heure d'alerte est atteinte jusqu'à 180s après
+
+  if (!isCalendarAlertEnabled()) return;
+
+  for (const ev of _calendarEvents) {
+    const alarmsList = Array.isArray(ev.alarms) && ev.alarms.length
+      ? ev.alarms
+      : (ev.alertAtIso ? [{ alertAtIso: ev.alertAtIso, minutesBefore: ev.alarmMinutesBefore }] : []);
+
+    for (const al of alarmsList) {
+      if (!al?.alertAtIso) continue;
+      const alertMs = Date.parse(al.alertAtIso);
+      if (Number.isNaN(alertMs)) continue;
+
+      const delta = nowMs - alertMs;
+      if (delta >= 0 && delta <= graceWindowMs) {
+        const key = `${ev.id}::${al.alertAtIso}`;
+        if (_firedAlertKeys.has(key)) continue;
+
+        _persistFiredAlert(key);
+        _playCalendarChime();
+        _showCalendarAlertBanner(ev, al.minutesBefore);
+      }
+    }
+  }
+}
+
+const CALENDAR_ALERT_ENABLED_KEY = 'home_dashboard_calendar_alert_enabled';
+
+function isCalendarAlertEnabled() {
+  try {
+    const raw = localStorage.getItem(CALENDAR_ALERT_ENABLED_KEY);
+    return raw === null ? true : raw === 'true';
+  } catch (_) {
+    return true;
+  }
+}
+
+function setCalendarAlertEnabled(enabled) {
+  try {
+    localStorage.setItem(CALENDAR_ALERT_ENABLED_KEY, String(Boolean(enabled)));
+  } catch (_) {}
+  syncCalendarAlertButtons();
+}
+
+function toggleCalendarAlertSound() {
+  setCalendarAlertEnabled(!isCalendarAlertEnabled());
+}
+
+function syncCalendarAlertButtons() {
+  const enabled = isCalendarAlertEnabled();
+  const pairs = [
+    ['calendar-alert-toggle', 'calendar-alert-icon'],
+    ['perso-calendar-alert-toggle', 'perso-calendar-alert-icon'],
+  ];
+
+  pairs.forEach(([btnId, iconId]) => {
+    const btn = document.getElementById(btnId);
+    const icon = document.getElementById(iconId);
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(enabled));
+      btn.classList.toggle('opacity-50', !enabled);
+      btn.title = enabled
+        ? 'Alertes calendrier (5 min) activées — cliquer pour couper'
+        : 'Alertes calendrier (5 min) coupées — cliquer pour activer';
+    }
+    if (icon) {
+      icon.setAttribute('data-lucide', enabled ? 'volume-2' : 'volume-x');
+    }
+  });
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('pointerdown', _unlockCalendarAudio, { once: true });
+  document.addEventListener('keydown', _unlockCalendarAudio, { once: true });
   renderCalendarWidget();
+  syncCalendarAlertButtons();
   _observeCalendarSizeChanges();
-  fetchLiveCalendar();
+  fetchLiveCalendar().then(() => checkCalendarAlerts());
+  checkCalendarAlerts();
   setInterval(fetchLiveCalendar, CALENDAR_POLL_MS);
+  setInterval(checkCalendarAlerts, CALENDAR_ALERT_CHECK_MS);
 });

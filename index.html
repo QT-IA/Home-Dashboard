@@ -442,6 +442,12 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
+                            <button id="calendar-alert-toggle" type="button" onclick="toggleCalendarAlertSound()"
+                                aria-pressed="true"
+                                title="Activer / couper l'alerte 5 min avant chaque événement"
+                                class="theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                <i id="calendar-alert-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+                            </button>
                             <button type="button" data-toggle-size="calendar" title="Réduire en sous-bloc / Agrandir en bloc"
                                 class="theme-pill p-2 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer">
                                 <i data-lucide="maximize-2" class="w-4 h-4"></i>

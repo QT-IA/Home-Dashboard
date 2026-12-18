@@ -1782,3 +1782,205 @@ html[data-theme="dark"][data-ui-theme="cyber-neon"] {
 .timer-slider {
   accent-color: var(--badge-timer-fg);
 }
+
+/* Bannière d'alerte calendrier — dynamique selon thème et mode clair/sombre */
+.calendar-alert-banner {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 9999;
+  max-width: 320px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: var(--card-bg, rgba(255, 255, 255, 0.94));
+  color: var(--text-main, #0f172a);
+  border: 2px solid var(--badge-calendar-fg, #0284c7);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+}
+
+[data-theme="dark"] .calendar-alert-banner {
+  background: var(--card-bg, rgba(15, 23, 42, 0.94));
+  color: var(--text-main, #f8fafc);
+  border-color: var(--badge-calendar-fg, #38bdf8);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+}
+
+.calendar-alert-banner__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--badge-calendar-bg, rgba(56, 189, 248, 0.18));
+  color: var(--badge-calendar-fg, #0284c7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.calendar-alert-banner__eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--badge-calendar-fg, #0284c7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calendar-alert-banner__title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calendar-alert-banner__close {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 6px;
+  color: var(--text-subtle, #64748b);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.calendar-alert-banner__close:hover {
+  color: var(--text-main, #0f172a);
+}
+
+#timer-sound-toggle[aria-pressed="false"] {
+  opacity: 1 !important;
+  filter: none !important;
+  border-color: var(--pill-border) !important;
+  background-color: var(--pill-bg) !important;
+}
+
+#timer-sound-toggle[aria-pressed="false"] svg {
+  opacity: 0.55 !important;
+  filter: grayscale(100%) !important;
+  color: #94a3b8 !important;
+}
+
+/* Accent dynamique du mode Édition selon le thème actif */
+:root {
+  --edit-accent: #0284c7;
+  --edit-accent-soft: rgba(14, 165, 233, 0.14);
+  --edit-accent-border: rgba(14, 165, 233, 0.45);
+}
+
+html[data-theme="dark"] {
+  --edit-accent: #38bdf8;
+  --edit-accent-soft: rgba(56, 189, 248, 0.16);
+  --edit-accent-border: rgba(56, 189, 248, 0.45);
+}
+
+html[data-ui-theme="wood-forest"] {
+  --edit-accent: #15803d;
+  --edit-accent-soft: rgba(21, 128, 61, 0.14);
+  --edit-accent-border: rgba(21, 128, 61, 0.45);
+}
+html[data-theme="dark"][data-ui-theme="wood-forest"] {
+  --edit-accent: #4ade80;
+  --edit-accent-soft: rgba(74, 222, 128, 0.16);
+  --edit-accent-border: rgba(74, 222, 128, 0.45);
+}
+
+html[data-ui-theme="amber-dusk"] {
+  --edit-accent: #d97706;
+  --edit-accent-soft: rgba(217, 119, 6, 0.15);
+  --edit-accent-border: rgba(217, 119, 6, 0.48);
+}
+html[data-theme="dark"][data-ui-theme="amber-dusk"] {
+  --edit-accent: #fb923c;
+  --edit-accent-soft: rgba(251, 146, 60, 0.18);
+  --edit-accent-border: rgba(251, 146, 60, 0.48);
+}
+
+html[data-ui-theme="cyber-neon"] {
+  --edit-accent: #0891b2;
+  --edit-accent-soft: rgba(6, 182, 212, 0.15);
+  --edit-accent-border: rgba(6, 182, 212, 0.48);
+}
+html[data-theme="dark"][data-ui-theme="cyber-neon"] {
+  --edit-accent: #22d3ee;
+  --edit-accent-soft: rgba(34, 211, 238, 0.16);
+  --edit-accent-border: rgba(34, 211, 238, 0.5);
+}
+
+/* Surcharge du bleu fixe (Tailwind sky) dans le mode Édition */
+#edit-mode-toolbar,
+html[data-theme="dark"] #edit-mode-toolbar {
+  border-color: var(--edit-accent-border) !important;
+}
+
+#edit-mode-toolbar .bg-sky-500,
+#edit-mode-toolbar .hover\:bg-sky-400:hover {
+  background-color: var(--edit-accent) !important;
+}
+
+#edit-mode-toolbar .bg-sky-500\/15 {
+  background-color: var(--edit-accent-soft) !important;
+}
+
+#edit-mode-toolbar .border-sky-500\/30 {
+  border-color: var(--edit-accent-border) !important;
+}
+
+#edit-mode-toolbar .text-sky-500,
+#edit-mode-icon.text-sky-500 {
+  color: var(--edit-accent) !important;
+}
+
+#btn-edit-mode[aria-pressed="true"],
+html[data-theme="dark"] #btn-edit-mode[aria-pressed="true"] {
+  background-color: var(--edit-accent-soft);
+  border-color: var(--edit-accent);
+  color: var(--edit-accent);
+  box-shadow: 0 0 0 3px var(--edit-accent-soft);
+}
+
+body.dashboard-editing [data-widget-id] {
+  border-color: var(--edit-accent-border) !important;
+}
+
+.edit-widget-pill.is-visible,
+html[data-theme="dark"] .edit-widget-pill.is-visible {
+  background: var(--edit-accent-soft);
+  border-color: var(--edit-accent-border);
+}
+
+.edit-size-badge,
+html[data-theme="dark"] .edit-size-badge {
+  background: var(--edit-accent-soft);
+  color: var(--edit-accent);
+}
+
+.edit-theme-chip.is-active,
+html[data-theme="dark"] .edit-theme-chip.is-active {
+  border-color: var(--edit-accent);
+  box-shadow: 0 0 0 2px var(--edit-accent-soft);
+}
+
+/* Couleurs dynamiques des icônes de blocs alignées sur les badges */
+.edit-widget-icon--lights    { color: var(--badge-lights-fg) !important; }
+.edit-widget-icon--music     { color: var(--badge-music-fg) !important; }
+.edit-widget-icon--weather   { color: var(--badge-weather-fg) !important; }
+.edit-widget-icon--transport { color: var(--badge-transport-fg) !important; }
+.edit-widget-icon--velib     { color: var(--badge-velib-fg) !important; }
+.edit-widget-icon--bring     { color: var(--badge-bring-fg) !important; }
+.edit-widget-icon--calendar  { color: var(--badge-calendar-fg) !important; }
+.edit-widget-icon--todo      { color: var(--todo-badge-fg) !important; }
+.edit-widget-icon--timer     { color: var(--badge-timer-fg) !important; }
+
+.edit-widget-pill.is-visible .edit-widget-eye {
+  color: var(--edit-accent);
+}
